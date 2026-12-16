@@ -20,7 +20,7 @@ weight: 120
 | 「winc」的值 … 不是有效的版本范围……                 | 版本范围写法有误                                                            |
 | 「platforms」……                                     | 顶层 `platforms` 写法有误，见 [3.7 节](/docs/manifest.md#37-platforms)                                        |
 | 仅支持 …                                            | 顶层 `platforms` 不含本机系统。插件仍可开启，用于远程项目                   |
-| 「permissions」……的值 … 无效，须为 "process" 或……   | `permissions` 中含有无法识别的权限                                          |
+| 「permissions」……的值 … 无效，须为 "file"、"process"、"edit" 或……   | `permissions` 中含有无法识别的权限                                          |
 | 「permissions」……的值 … 带有参数，权限只写程序名……  | 单个程序的权限在程序名之后写了参数，见 [4.1 节](/docs/permissions.md#41-进程权限) |
 | requires[N]（<程序>）：……                           | 清单顶层 `requires` 的某一项写法有误，该项被忽略，其余各项照常生效，见 [3.12 节](/docs/manifest.md#312-requires) |
 | plugin.json：……                                     | 不属于任何条目的问题，例如清单顶层的未知字段                                |
