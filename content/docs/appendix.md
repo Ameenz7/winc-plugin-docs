@@ -1,9 +1,9 @@
 ---
-title: "14. 附录"
-weight: 140
+title: "15. 附录"
+weight: 150
 ---
 
-## 14.1 内置语言标识
+## 15.1 内置语言标识
 
 ```text
 arkts astro batch c clojure cmake common-lisp cpp csharp css csv dart diff dockerfile
@@ -16,7 +16,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 
 完整列表以所用 Winc 版本状态栏中的语言列表为准。语言标识区分大小写。
 
-## 14.2 常用内置命令标识
+## 15.2 常用内置命令标识
 
 | 类别       | 标识                                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +34,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 
 完整列表见「设置 → 键盘快捷键」。
 
-## 14.3 主题颜色键
+## 15.3 主题颜色键
 
 | 位置            | 键                                                                                                                                                                            |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 内置主题标识包括 `winc-day`、`winc-paper`、`sky`、`paper`、`vermilion`、`mist`、`veil-snow`、
 `veil-linen`、`winc-night` 等，完整列表以「设置 → 外观」为准。
 
-## 14.4 相关配置项
+## 15.4 相关配置项
 
 | 文件                     | 配置项             | 说明                         |
 | ------------------------ | ------------------ | ---------------------------- |
@@ -62,7 +62,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 | 项目 `.winc/config.json` | `plugins.active`   | 按项目启用或关闭插件         |
 | 系统凭据存储             | `Winc GitHub`      | 「GitHub 令牌」，见 [9.4 节](/docs/install.md#94-社区插件列表) |
 
-## 14.5 清单字段一览
+## 15.5 清单字段一览
 
 ```text
 plugin.json
