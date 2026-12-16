@@ -129,7 +129,7 @@ Windows 主机相同：
   在 `command` 中只能写在开头，其后的部分须符合 [2.3 节](/docs/organization.md#23-路径规则)的路径规则。
 - 交由 shell 执行的命令不受第三种形式覆盖。`{ "kind": "process", "command": "sh" }` 这样的单个程序权限仍然
   覆盖以任何参数启动 `sh`，只声明第三种形式才能把 `sh` 限定在插件自带的脚本上。
-- 脚本是插件文件的一部分，与清单一同安装和更新。引用 `${plugin:dir}` 的命令只在本机运行，见
+- 脚本是插件文件的一部分，与清单一同安装和更新。`winc plugin pack` 会把命令和权限以 `${plugin:dir}/` 引用的脚本一并打包并保留可执行位，见 [11.7 节](/docs/publish.md#117-命令行工具)。引用 `${plugin:dir}` 的命令只在本机运行，见
   [5.8 节](/docs/contributions/commands.md#引用当前文件与项目)。
 - 上例的脚本中运行 cargo 时，建议加上 `--message-format=short`，`winc:rustc` 能从每一行中取得问题的级别和
   说明，见 [5.8 节](/docs/contributions/commands.md#内置模式)。

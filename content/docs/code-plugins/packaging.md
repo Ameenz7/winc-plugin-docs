@@ -254,7 +254,7 @@ python3 -I scripts/binaries.py native-v1.0.0
 
 `winc plugin pack` 生成一个可安装的压缩包，对代码插件有几点要留意：
 
-- 压缩包只含 `plugin.json`、`locales/` 中的语言文件、清单引用的文件（图标、主题等）、顶层以 `README`、`CHANGELOG`、`LICENSE` 开头的文件，以及顶层的 `OVERVIEW.md` 与 `OVERVIEW.<语言>.md`。
+- 压缩包只含 `plugin.json`、`locales/` 中的语言文件、清单引用的文件（图标、主题等）、命令和进程权限以 `${plugin:dir}/` 引用的文件（保留可执行位，规则见 [11.7 节](/docs/publish.md#117-命令行工具)。路径中有以点号开头的段时不算引用，所以指向 `.winc-bin/` 中程序的进程权限不会被打包，也不会被 `check` 报告为缺失）、顶层以 `README`、`CHANGELOG`、`LICENSE` 开头的文件，以及顶层的 `OVERVIEW.md` 与 `OVERVIEW.<语言>.md`。
 - 以点号开头的文件和目录不打包，因此 `.winc-bin/` 不会进入压缩包。用这个压缩包安装时，程序仍由清单的 `main.binaries` 下载，所以要分发的插件须先写好 `binaries`。
 - 只被进程在节点中引用的 SVG 图标不在清单里，不会被打包。需要它们时，用目录或 Git 仓库发布，或让清单引用这些图标。
 - 压缩包的条目按路径排序、修改时间固定，相同的目录得到相同的压缩包。
