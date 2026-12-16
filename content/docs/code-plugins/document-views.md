@@ -66,7 +66,7 @@ weight: 130
 | 22 | 文件页面不受清单的文件范围限制，可读取自己的文件并保存到自己的文件或另存为的目标 |
 | 24 | 每个窗格独立保存视口和命中测试，窗格共享快照、批注历史和图块请求 |
 
-`winc/initialize` 中的 `capabilities.revision` 由当前的 Winc 决定，插件以 `capabilities.documentView` 中的协商结果为准，不以修订号判断。较新的修订见[协议](/docs/code-plugins/protocol.md)的「能力修订」。
+`winc/initialize` 中的 `capabilities.revision` 由当前的 Winc 决定，插件以 `capabilities.documentView` 中的协商结果为准，不以修订号判断。较新的修订见[能力修订](/docs/code-plugins/protocol.md#能力修订)。
 
 ## 能力协商
 

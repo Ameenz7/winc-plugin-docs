@@ -93,9 +93,9 @@ sqlite-viewer 都写作 `>=0.3.602`。
 | 字段                                | 作用                                                                 | 见                                                    |
 | ----------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
 | `main`                              | 插件进程的启动命令、适用系统、跟踪的文档语言、补全声明和预编译程序   | [代码插件的清单](/docs/code-plugins/manifest.md)           |
-| `contributes.pages`                 | 声明页面，决定页面的标题、位置、打开的文件类型和图标                 | [代码插件的清单](/docs/code-plugins/manifest.md)，行为见[页面](/docs/code-plugins/pages.md) |
-| `page:<插件标识>.<页面标识>`        | 快捷键、菜单和按钮的 `command` 取值之一，打开页面                    | [代码插件的清单](/docs/code-plugins/manifest.md)           |
-| `main:<插件标识>.<动作标识>`        | 快捷键、菜单和按钮的 `command` 取值之一，把动作交给插件进程          | [代码插件的清单](/docs/code-plugins/manifest.md)           |
+| `contributes.pages`                 | 声明页面，决定页面的标题、位置、打开的文件类型和图标                 | [声明页面](/docs/code-plugins/manifest.md#声明页面)，行为见[页面](/docs/code-plugins/pages.md) |
+| `page:<插件标识>.<页面标识>`        | 快捷键、菜单和按钮的 `command` 取值之一，打开页面                    | [动作目标](/docs/code-plugins/manifest.md#动作目标)           |
+| `main:<插件标识>.<动作标识>`        | 快捷键、菜单和按钮的 `command` 取值之一，把动作交给插件进程          | [动作目标](/docs/code-plugins/manifest.md#动作目标)           |
 | `permissions`                       | 在 `process` 之外多出 `file` 与 `edit`，`main` 的命令须被覆盖        | [代码插件的权限](/docs/code-plugins/permissions.md)  |
 | `contributes.settings`              | 非机密设置的值在初始化和变化时发给进程                               | [设置](/docs/contributions/settings.md)                          |
 | `platforms`、`winc`、`requires`     | 与声明式插件相同                                                     | [基本字段](/docs/manifest/fields.md)                          |
@@ -131,22 +131,6 @@ sqlite-viewer 都写作 `>=0.3.602`。
 
 ## 阅读指南
 
-| 页面                                                              | 内容                                                                   |
-| ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [代码插件概述](/docs/code-plugins/overview.md)                       | 本页                                                                   |
-| [代码插件的清单](/docs/code-plugins/manifest.md)                       | `main`、`contributes.pages`、动作目标、启动时机、校验                  |
-| [代码插件的权限](/docs/code-plugins/permissions.md)              | `file`、`edit`、`process`，用户看到的批准内容，运行时检查，用户操作窗口 |
-| [进程的生命周期](/docs/code-plugins/lifecycle.md)            | 启动、空闲退出、崩溃与重新启动、窗口关闭、输出记录                     |
-| [协议](/docs/code-plugins/protocol.md)                       | 传输与帧、初始化、全部消息一览、错误码、限制                           |
-| [页面](/docs/code-plugins/pages.md)                          | 页面的位置、打开、渲染与局部更新、事件、焦点、持久化                   |
-| [页面节点](/docs/code-plugins/nodes.md)                      | 每种节点及其字段、图标、图像与上限                                     |
-| [文档与文件](/docs/code-plugins/files.md)                    | 读取与修改文档、文档事件、读写文件、文件页面的保存                     |
-| [编辑权限与差异](/docs/code-plugins/edit-permission.md)      | `edit` 权限、基线、保留与撤销修改、差异标签页                          |
-| [文档视图与预览](/docs/code-plugins/document-views.md)      | `documentView` 节点、分块绘制、批注、暂存保存、预览页面                |
-| [其他能力](/docs/code-plugins/capabilities.md)              | 补全、状态栏、颜色、标记、语言服务器请求、运行程序、选择与输入、图片   |
-| [本地化、图标与打包](/docs/code-plugins/packaging.md)       | 翻译、图标、预编译程序的打包与发布                                     |
-| [教程](/docs/code-plugins/tutorial.md)                      | 从零写一个插件                                                         |
-| [开发与排错](/docs/code-plugins/troubleshooting.md)         | 开发循环、输出记录、常见问题                                           |
-| [官方示例插件](/docs/code-plugins/examples.md)              | 官方代码插件的结构与用法                                               |
-
-第一次接触时，建议依次阅读本页、[教程](/docs/code-plugins/tutorial.md)、[代码插件的清单](/docs/code-plugins/manifest.md)和[代码插件的权限](/docs/code-plugins/permissions.md)，需要某类消息的参数时再查其余各页。
+第一次接触时，建议依次阅读本页、[教程](/docs/code-plugins/tutorial.md)、[代码插件的清单](/docs/code-plugins/manifest.md)和
+[代码插件的权限](/docs/code-plugins/permissions.md)，需要某类消息的参数时再查其余各页。全部页面的列表见
+[代码插件](/docs/code-plugins/_index.md)，每条消息由哪一页说明见[完整的消息索引](/docs/code-plugins/protocol.md#完整的消息索引)。

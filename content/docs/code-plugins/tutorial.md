@@ -316,7 +316,7 @@ fn main() {
 1. 在插件目录运行 `cargo build --release`。
 2. 在 Winc 的「设置 → 插件」中选择「加载开发插件」，选择 `acme.mood-note` 目录，见[开发插件](/docs/usage/dev-plugins.md#登记)。
    也可以先运行 `winc plugin check` 检查清单，它会指出没有被权限覆盖的程序、写错的页面标识等，见
-   [代码插件的清单](/docs/code-plugins/manifest.md)的「校验与错误」。
+   [校验与错误](/docs/code-plugins/manifest.md#校验与错误)。
 3. 开启插件，在批准对话框中核对要启动的程序和「读写工作区目录内的文件」，确认。批准流程见[启用与批准](/docs/usage/enable-approve.md#批准)。
 4. 打开一个文件夹，点击标签栏上的按钮，或在命令面板中执行页面的打开命令。页面显示选择框和按钮。选「低落」，点击「保存」，
    文件夹中出现 `mood.txt`，页面显示「已保存到 mood.txt」。关闭再打开页面，选择框回到「低落」。

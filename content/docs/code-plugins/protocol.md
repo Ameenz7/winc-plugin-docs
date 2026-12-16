@@ -17,7 +17,7 @@ Winc 直接运行 `main.command` 给出的程序（见[代码插件的清单](/d
 | -------- | --------------- | ------------------------------------------------------------ |
 | 标准输入 | Winc 到插件进程 | 接收帧                                                       |
 | 标准输出 | 插件进程到 Winc | 只写帧。其他内容会被当作报头解析，可能使 Winc 无法继续读取   |
-| 标准错误 | 插件进程到 Winc | 日志，每行写入插件的输出记录，见下文「日志输出」             |
+| 标准错误 | 插件进程到 Winc | 日志，每行写入插件的输出记录，见下文的[日志输出](#日志输出)             |
 
 向标准输出写帧后要立即刷新缓冲区。调试文字一律写到标准错误。
 
@@ -41,7 +41,7 @@ Winc 读取插件进程发来的帧时接受的语法如下。
 | `Content-Length` | 字段名不区分大小写。值去掉两端空白后只能由十进制数字组成，必须恰好出现一次。其他报头字段被忽略 |
 | 报头长度 | 整个报头至多 8 KiB |
 | 报头之前的内容 | 第一个报头字段之前，不是报头且以换行结尾的行被丢弃，例如插件启动的子程序写到标准输出的提示。已经读到报头字段之后，无效的行使读取失败 |
-| 正文长度 | 至多 4 MiB。更大的帧被整帧读出并丢弃，读取可以继续，见下文「消息大小」 |
+| 正文长度 | 至多 4 MiB。更大的帧被整帧读出并丢弃，读取可以继续，见下文的[消息大小](#消息大小) |
 | 正文编码 | 必须是有效的 UTF-8，否则整帧被跳过 |
 
 以下情况使 Winc 无法在流中重新定位下一帧，Winc 因而停止插件进程，并在输出记录和页面中报告传输失败。这些情况是 `Content-Length` 缺失、重复或不是数字，报头超过 8 KiB 仍没有空行，不符合报头形式的行出现在报头字段之后，帧在正文中途结束。这种停止按非预期退出计数，见[进程的生命周期](/docs/code-plugins/lifecycle.md)。标准输出被关闭而进程仍在运行时，Winc 稍后同样停止它。
@@ -138,7 +138,7 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 
 | 键                | 类型     | 说明                                                                                                     |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `revision`        | 数字     | 能力修订号，目前为 38，每次协议内新增功能时增加，历史见下文「能力修订」                                                          |
+| `revision`        | 数字     | 能力修订号，目前为 38，每次协议内新增功能时增加，历史见下文的[能力修订](#能力修订)                                                          |
 | `nodes`           | 字符串数组 | 页面节点的类型，包括 `documentView`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs` |
 | `nodeProperties`  | 对象     | 键为节点类型，值为该类型接受的字段名数组，字段含义见[页面节点](/docs/code-plugins/nodes.md)       |
 | `inputKeys`       | 字符串数组 | 输入框的 `keys` 可以声明的按键名，包括 `up`、`down`、`tab`、`shift+tab`、`enter`、`escape`                 |
@@ -230,7 +230,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | -32011  | 冲突                                       | `winc/writeFile` 与文件页面的状态冲突，页面保持未保存。`winc/focus`、`winc/reveal` 在输入法组字期间                                                                 |
 | -32012  | 不是可编辑的文本文件                       | 编辑权限下的 `winc/writeFile`                                                                                                                                       |
 | -32013  | 没有记录的基线                             | `winc/getBaseline`，插件没有写过这个文件                                                                                                                            |
-| -32800  | 请求已取消                                 | 被 `$/cancelRequest` 取消的请求，见下文「取消」                                                                                                                     |
+| -32800  | 请求已取消                                 | 被 `$/cancelRequest` 取消的请求，见下文的[取消](#取消)                                                                                                                     |
 
 语言服务器对 `winc/lspRequest` 返回的错误按服务器自己的错误码和说明原样转交。每个方法具体返回哪些错误码，见索引中该方法所属的页面。
 
@@ -480,35 +480,35 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 
 | 方法                       | 含义                                                                | 页面                                                       |
 | -------------------------- | ------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `winc/initialize`          | 启动后的第一条消息，带协议版本、能力、设置和工作区                  | 本页                                                       |
-| `winc/settingsChanged`     | 插件设置变化，带全部设置的当前值                                    | 本页                                                       |
-| `winc/workspaceChanged`    | 窗口打开的文件夹变化                                                | 本页                                                       |
-| `winc/connectionChanged`   | 工作区所在 SSH 主机的连接状况变化                                   | 本页                                                       |
-| `winc/action`              | 用户运行了指向 `main:` 的动作                                       | 本页                                                       |
-| `winc/exit`                | 请求插件进程退出，随后关闭标准输入                                  | 本页                                                       |
+| `winc/initialize`          | 启动后的第一条消息，带协议版本、能力、设置和工作区                  | [本页](#wincinitialize) |
+| `winc/settingsChanged`     | 插件设置变化，带全部设置的当前值                                    | [本页](#wincsettingschanged) |
+| `winc/workspaceChanged`    | 窗口打开的文件夹变化                                                | [本页](#wincworkspacechanged) |
+| `winc/connectionChanged`   | 工作区所在 SSH 主机的连接状况变化                                   | [本页](#wincconnectionchanged) |
+| `winc/action`              | 用户运行了指向 `main:` 的动作                                       | [本页](#wincaction) |
+| `winc/exit`                | 请求插件进程退出，随后关闭标准输入                                  | [本页](#退出) |
 | `$/cancelRequest`          | 取消 Winc 发出的补全或文档视图请求                                  | 本页                                                       |
-| `winc/pageOpened`          | 一个页面标签打开                                                    | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/pageClosed`          | 一个页面标签关闭                                                    | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/pageMoved`           | 文件页面的文件被重命名或移动                                        | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/click`               | 点击了按钮、链接、热区或文档视图                                    | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/activate`            | 双击或按回车激活了可激活的容器节点                                  | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/focused`             | 页面上获得焦点的控件变化                                            | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/scrolled`            | 页面滚动到接近末尾或离开末尾                                        | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/input`               | 输入框的文字变化                                                    | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/change`              | 复选框、选择、滑块、播放控件、标签组的值变化                        | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/submit`              | 在输入框中提交                                                      | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/paste`               | 向 `images` 为 `true` 的输入框粘贴了图片                            | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/drop`                | 把文件放到了输入框或容器上                                          | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/key`                 | 输入框声明的按键被按下                                              | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/documentOpened`      | 插件跟踪的文本文档打开                                              | [文档与文件](/docs/code-plugins/files.md)             |
-| `winc/documentChanged`     | 跟踪的文档的增量或整份文本                                          | [文档与文件](/docs/code-plugins/files.md)             |
-| `winc/documentClosed`      | 跟踪的文档关闭                                                      | [文档与文件](/docs/code-plugins/files.md)             |
-| `winc/documentSaved`       | 文档已保存                                                          | [文档与文件](/docs/code-plugins/files.md)             |
-| `winc/activeEditorChanged` | 当前文本文档或当前插件页面变化                                      | [文档与文件](/docs/code-plugins/files.md)             |
-| `winc/diffClosed`          | 插件打开的差异标签被关闭                                            | [编辑权限与差异](/docs/code-plugins/edit-permission.md) |
-| `winc/saveFinished`        | 带输出的暂存保存的结果                                              | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/releaseView`         | 释放一个文档视图或其中的一个快照                                    | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/statusClicked`       | 点击了状态栏上的文字项                                              | [其他能力](/docs/code-plugins/capabilities.md)       |
+| `winc/pageOpened`          | 一个页面标签打开                                                    | [页面](/docs/code-plugins/pages.md#wincpageopened) |
+| `winc/pageClosed`          | 一个页面标签关闭                                                    | [页面](/docs/code-plugins/pages.md#wincpageclosed) |
+| `winc/pageMoved`           | 文件页面的文件被重命名或移动                                        | [页面](/docs/code-plugins/pages.md#wincpagemoved) |
+| `winc/click`               | 点击了按钮、链接、热区或文档视图                                    | [页面](/docs/code-plugins/pages.md#wincclick) |
+| `winc/activate`            | 双击或按回车激活了可激活的容器节点                                  | [页面](/docs/code-plugins/pages.md#wincactivate) |
+| `winc/focused`             | 页面上获得焦点的控件变化                                            | [页面](/docs/code-plugins/pages.md#wincfocused) |
+| `winc/scrolled`            | 页面滚动到接近末尾或离开末尾                                        | [页面](/docs/code-plugins/pages.md#wincscrolled) |
+| `winc/input`               | 输入框的文字变化                                                    | [页面](/docs/code-plugins/pages.md#wincinput) |
+| `winc/change`              | 复选框、选择、滑块、播放控件、标签组的值变化                        | [页面](/docs/code-plugins/pages.md#wincchange) |
+| `winc/submit`              | 在输入框中提交                                                      | [页面](/docs/code-plugins/pages.md#wincsubmit) |
+| `winc/paste`               | 向 `images` 为 `true` 的输入框粘贴了图片                            | [页面](/docs/code-plugins/pages.md#wincpaste) |
+| `winc/drop`                | 把文件放到了输入框或容器上                                          | [页面](/docs/code-plugins/pages.md#wincdrop) |
+| `winc/key`                 | 输入框声明的按键被按下                                              | [页面](/docs/code-plugins/pages.md#winckey) |
+| `winc/documentOpened`      | 插件跟踪的文本文档打开                                              | [文档与文件](/docs/code-plugins/files.md#wincdocumentopened) |
+| `winc/documentChanged`     | 跟踪的文档的增量或整份文本                                          | [文档与文件](/docs/code-plugins/files.md#wincdocumentchanged) |
+| `winc/documentClosed`      | 跟踪的文档关闭                                                      | [文档与文件](/docs/code-plugins/files.md#wincdocumentclosed) |
+| `winc/documentSaved`       | 文档已保存                                                          | [文档与文件](/docs/code-plugins/files.md#wincdocumentsaved) |
+| `winc/activeEditorChanged` | 当前文本文档或当前插件页面变化                                      | [文档与文件](/docs/code-plugins/files.md#wincactiveeditorchanged) |
+| `winc/diffClosed`          | 插件打开的差异标签被关闭                                            | [编辑权限与差异](/docs/code-plugins/edit-permission.md#wincdiffclosed) |
+| `winc/saveFinished`        | 带输出的暂存保存的结果                                              | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincsavefinished) |
+| `winc/releaseView`         | 释放一个文档视图或其中的一个快照                                    | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincreleaseview) |
+| `winc/statusClicked`       | 点击了状态栏上的文字项                                              | [其他能力](/docs/code-plugins/capabilities.md#状态栏) |
 
 ### Winc 发给插件进程的请求
 
@@ -516,14 +516,14 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 
 | 方法                | 含义                                              | 页面                                                       |
 | ------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
-| `winc/save`         | 保存、另存为或全部保存文件页面                    | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/revert`       | 放弃文件页面的修改                                | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/viewLayout`   | 为文档视图计算布局                                | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/viewTile`     | 绘制文档视图的一块图像                            | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/viewLayer`    | 读取文档视图某一页的图层                          | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/viewEdit`     | 对文档视图的批注执行一次编辑                      | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/viewMap`      | 在文档视图和源文本之间映射位置                    | [文档视图与预览](/docs/code-plugins/document-views.md) |
-| `winc/completion`   | 向声明了补全的进程请求代码补全                    | [其他能力](/docs/code-plugins/capabilities.md)       |
+| `winc/save`         | 保存、另存为或全部保存文件页面                    | [文档与文件](/docs/code-plugins/files.md#保存)，暂存保存见[文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincsave) |
+| `winc/revert`       | 放弃文件页面的修改                                | [文档与文件](/docs/code-plugins/files.md#关闭与放弃)，暂存保存见[文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincrevert) |
+| `winc/viewLayout`   | 为文档视图计算布局                                | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincviewlayout) |
+| `winc/viewTile`     | 绘制文档视图的一块图像                            | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincviewtile) |
+| `winc/viewLayer`    | 读取文档视图某一页的图层                          | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincviewlayer) |
+| `winc/viewEdit`     | 对文档视图的批注执行一次编辑                      | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincviewedit) |
+| `winc/viewMap`      | 在文档视图和源文本之间映射位置                    | [文档视图的消息](/docs/code-plugins/document-views-protocol.md#wincviewmap) |
+| `winc/completion`   | 向声明了补全的进程请求代码补全                    | [其他能力](/docs/code-plugins/capabilities.md#请求-winccompletion) |
 
 ### 插件进程发给 Winc 的通知
 
@@ -532,19 +532,19 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | 方法                | 含义                                              | 页面                                                       |
 | ------------------- | ------------------------------------------------- | ---------------------------------------------------------- |
 | `$/cancelRequest`   | 取消自己发出的未完成的请求                        | 本页                                                       |
-| `winc/notify`       | 显示一条提示                                      | 本页                                                       |
-| `winc/openUrl`      | 用系统的默认应用打开地址                          | 本页                                                       |
-| `winc/render`       | 设置页面的全部内容                                | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/update`       | 替换页面上的一个节点                              | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/setTitle`     | 设置页面标签的标题                                | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/setInput`     | 替换输入框的文字                                  | [页面](/docs/code-plugins/pages.md)                   |
-| `winc/setDirty`     | 报告文件页面的修改状态并确认版本                  | [文档与文件](/docs/code-plugins/files.md)             |
-| `winc/openFile`     | 在编辑器中打开文件，可定位到行和列                | [文档与文件](/docs/code-plugins/files.md)             |
-| `winc/putImage`     | 存入或删除一张供页面引用的图片                    | [其他能力](/docs/code-plugins/capabilities.md)       |
-| `winc/setColors`    | 给跟踪的文档的文字范围着色                        | [其他能力](/docs/code-plugins/capabilities.md)       |
-| `winc/setStatus`    | 设置或移除状态栏上的文字项                        | [其他能力](/docs/code-plugins/capabilities.md)       |
-| `winc/setFileMarks` | 给文件着上类似 Git 状态的标记                     | [其他能力](/docs/code-plugins/capabilities.md)       |
-| `winc/setLineMarks` | 给跟踪的文档的行加上改动标记                      | [其他能力](/docs/code-plugins/capabilities.md)       |
+| `winc/notify`       | 显示一条提示                                      | [本页](#wincnotify) |
+| `winc/openUrl`      | 用系统的默认应用打开地址                          | [本页](#wincopenurl) |
+| `winc/render`       | 设置页面的全部内容                                | [页面](/docs/code-plugins/pages.md#wincrender) |
+| `winc/update`       | 替换页面上的一个节点                              | [页面](/docs/code-plugins/pages.md#wincupdate) |
+| `winc/setTitle`     | 设置页面标签的标题                                | [页面](/docs/code-plugins/pages.md#wincsettitle) |
+| `winc/setInput`     | 替换输入框的文字                                  | [页面](/docs/code-plugins/pages.md#wincsetinput) |
+| `winc/setDirty`     | 报告文件页面的修改状态并确认版本                  | [文档与文件](/docs/code-plugins/files.md#修改状态与版本) |
+| `winc/openFile`     | 在编辑器中打开文件，可定位到行和列                | [文档与文件](/docs/code-plugins/files.md#wincopenfile) |
+| `winc/putImage`     | 存入或删除一张供页面引用的图片                    | [其他能力](/docs/code-plugins/capabilities.md#图片) |
+| `winc/setColors`    | 给跟踪的文档的文字范围着色                        | [其他能力](/docs/code-plugins/capabilities.md#颜色) |
+| `winc/setStatus`    | 设置或移除状态栏上的文字项                        | [其他能力](/docs/code-plugins/capabilities.md#状态栏) |
+| `winc/setFileMarks` | 给文件着上类似 Git 状态的标记                     | [其他能力](/docs/code-plugins/capabilities.md#文件标记) |
+| `winc/setLineMarks` | 给跟踪的文档的行加上改动标记                      | [其他能力](/docs/code-plugins/capabilities.md#行标记) |
 
 ### 插件进程发给 Winc 的请求
 
@@ -552,23 +552,23 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 
 | 方法                  | 含义                                                    | 页面                                                         |
 | --------------------- | ------------------------------------------------------- | ------------------------------------------------------------ |
-| `winc/focus`          | 使页面上的控件获得焦点并滚动到可见                      | [文档与文件](/docs/code-plugins/files.md)               |
-| `winc/reveal`         | 把页面滚动到某个节点，不移动焦点                        | [文档与文件](/docs/code-plugins/files.md)               |
-| `winc/getEditor`      | 读取当前文本文档及其选区                                | [文档与文件](/docs/code-plugins/files.md)               |
-| `winc/applyEdit`      | 对文本文档应用一组修改                                  | [文档与文件](/docs/code-plugins/files.md)               |
-| `winc/readFile`       | 读取文件                                                | [文档与文件](/docs/code-plugins/files.md)               |
-| `winc/writeFile`      | 写入文件，有编辑权限时经编辑器写入                      | [文档与文件](/docs/code-plugins/files.md)               |
-| `winc/getBaseline`    | 读取文件首次被写入前的内容                              | [编辑权限与差异](/docs/code-plugins/edit-permission.md) |
-| `winc/listChanges`    | 列出尚未保留或撤销的写入                                | [编辑权限与差异](/docs/code-plugins/edit-permission.md) |
-| `winc/keepChanges`    | 保留写入，忘记基线                                      | [编辑权限与差异](/docs/code-plugins/edit-permission.md) |
-| `winc/rejectChanges`  | 撤销写入，恢复基线                                      | [编辑权限与差异](/docs/code-plugins/edit-permission.md) |
-| `winc/showDiff`       | 在差异标签中比较两侧                                    | [编辑权限与差异](/docs/code-plugins/edit-permission.md) |
-| `winc/run`            | 不经 shell 运行程序                                     | [其他能力](/docs/code-plugins/capabilities.md)         |
-| `winc/showPick`       | 显示一个可筛选的选择列表                                | [其他能力](/docs/code-plugins/capabilities.md)         |
-| `winc/showInput`      | 显示一个单行输入对话框                                  | [其他能力](/docs/code-plugins/capabilities.md)         |
-| `winc/chooseFile`     | 打开系统的选择文件对话框，并授权读取选中的文件          | [其他能力](/docs/code-plugins/capabilities.md)         |
-| `winc/lspServers`     | 列出为跟踪的文档运行的语言服务器                        | [其他能力](/docs/code-plugins/capabilities.md)         |
-| `winc/lspRequest`     | 向其中一个语言服务器发送请求                            | [其他能力](/docs/code-plugins/capabilities.md)         |
+| `winc/focus`          | 使页面上的控件获得焦点并滚动到可见                      | [文档与文件](/docs/code-plugins/files.md#wincfocus-与-wincreveal) |
+| `winc/reveal`         | 把页面滚动到某个节点，不移动焦点                        | [文档与文件](/docs/code-plugins/files.md#wincfocus-与-wincreveal) |
+| `winc/getEditor`      | 读取当前文本文档及其选区                                | [文档与文件](/docs/code-plugins/files.md#wincgeteditor) |
+| `winc/applyEdit`      | 对文本文档应用一组修改                                  | [文档与文件](/docs/code-plugins/files.md#wincapplyedit) |
+| `winc/readFile`       | 读取文件                                                | [文档与文件](/docs/code-plugins/files.md#wincreadfile) |
+| `winc/writeFile`      | 写入文件，有编辑权限时经编辑器写入                      | [文档与文件](/docs/code-plugins/files.md#wincwritefile) |
+| `winc/getBaseline`    | 读取文件首次被写入前的内容                              | [编辑权限与差异](/docs/code-plugins/edit-permission.md#wincgetbaseline) |
+| `winc/listChanges`    | 列出尚未保留或撤销的写入                                | [编辑权限与差异](/docs/code-plugins/edit-permission.md#winclistchanges) |
+| `winc/keepChanges`    | 保留写入，忘记基线                                      | [编辑权限与差异](/docs/code-plugins/edit-permission.md#winckeepchanges) |
+| `winc/rejectChanges`  | 撤销写入，恢复基线                                      | [编辑权限与差异](/docs/code-plugins/edit-permission.md#wincrejectchanges) |
+| `winc/showDiff`       | 在差异标签中比较两侧                                    | [编辑权限与差异](/docs/code-plugins/edit-permission.md#wincshowdiff) |
+| `winc/run`            | 不经 shell 运行程序                                     | [其他能力](/docs/code-plugins/capabilities.md#运行程序) |
+| `winc/showPick`       | 显示一个可筛选的选择列表                                | [其他能力](/docs/code-plugins/capabilities.md#wincshowpick) |
+| `winc/showInput`      | 显示一个单行输入对话框                                  | [其他能力](/docs/code-plugins/capabilities.md#wincshowinput) |
+| `winc/chooseFile`     | 打开系统的选择文件对话框，并授权读取选中的文件          | [其他能力](/docs/code-plugins/capabilities.md#wincchoosefile) |
+| `winc/lspServers`     | 列出为跟踪的文档运行的语言服务器                        | [其他能力](/docs/code-plugins/capabilities.md#winclspservers) |
+| `winc/lspRequest`     | 向其中一个语言服务器发送请求                            | [其他能力](/docs/code-plugins/capabilities.md#winclsprequest) |
 
 此外，插件进程对 `hostRequests` 的应答也是插件发给 Winc 的消息，没有方法名，只有 `id` 和 `result` 或 `error`。
 

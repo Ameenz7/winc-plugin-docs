@@ -73,7 +73,7 @@ Winc 只询问进程正在跟踪的文档，因此 `languages` 中的语言还�
 | `position` | 对象 | 光标位置 `{line, column}`，行号和列号都从 1 起，列按字符计 |
 | `trigger` | 字符串 | `invoked` 表示用户手动调出，或由普通输入打开列表。`character` 表示输入了 `triggerCharacters` 中的字符。`incomplete` 表示上一次应答的 `isIncomplete` 为 `true`，用户继续输入时再次询问 |
 | `character` | 字符串 | 只在 `trigger` 为 `character` 时出现，是输入的那个字符 |
-| `items` | 数组 | 只在清单写了 `"transform": true` 时出现，是语言服务器的候选，见下文「转换语言服务器的候选」 |
+| `items` | 数组 | 只在清单写了 `"transform": true` 时出现，是语言服务器的候选，见下文的[转换语言服务器的候选](#转换语言服务器的候选) |
 
 输入的字符不在 `triggerCharacters` 中时，`trigger` 为 `invoked`，不会带 `character`。
 
@@ -347,7 +347,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":41,"method":"winc/completion","params":{"
 
 - 一个插件至多同时显示 4 项（限额名 `statusItems`）。再新增一项时被拒绝，输出记录中写「已忽略 winc/setStatus：一个插件最多显示 4 个状态栏项」，更新和移除已有的项不受影响。
 - 状态栏的空间不够时，放不下的项不显示。用户关闭状态栏时，所有的项都不显示。
-- 用户点击一项时，Winc 向插件发出通知 `winc/statusClicked`，参数为 `{id}`。点击算作用户使用了插件，后续 5 秒内可以使用一次需要用户操作的能力，见下文「用户操作」。
+- 用户点击一项时，Winc 向插件发出通知 `winc/statusClicked`，参数为 `{id}`。点击算作用户使用了插件，后续 5 秒内可以使用一次需要用户操作的能力，见下文的[用户操作](#用户操作)。
 - 进程停止后，它的所有项随之移除。显示着状态项的进程不会因空闲而被停止。
 - 项只显示文字，没有图标。
 
@@ -625,7 +625,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":9,"result":{"index":1}}
 1. 用户点击按钮、选择菜单项或按下快捷键。
 2. 进程没有运行时 Winc 先启动它。启动期间的动作排入启动队列，初始化完成后依次交付，上限和顺序见[进程的生命周期](/docs/code-plugins/lifecycle.md)。
 3. Winc 向进程发出 `winc/action`，参数为 `{action, context}`。`action` 是动作标识，`context` 说明触发的来源和对象，字段见[协议](/docs/code-plugins/protocol.md)。
-4. 触发动作算作用户使用了插件，此后 5 秒内插件可以使用一次需要用户操作的能力，例如 `winc/showPick`、`winc/showInput`、`winc/openUrl` 和 `winc/openFile`，30 秒内可以修改一次文档，见下文「用户操作」。
+4. 触发动作算作用户使用了插件，此后 5 秒内插件可以使用一次需要用户操作的能力，例如 `winc/showPick`、`winc/showInput`、`winc/openUrl` 和 `winc/openFile`，30 秒内可以修改一次文档，见下文的[用户操作](#用户操作)。
 
 `context.source` 为 `button`、`menu`、`key` 或 `palette`，`context.target` 为 `editor`、`file`、`folder`、`tab`、`files`（文件树中多选）或 Git 菜单的位置名称。
 对象有文件时带 `path` 与 `remote`，多选时为两个等长的列表 `paths` 与 `remote`。项目菜单的对象是项目目录，`target` 为 `folder`。

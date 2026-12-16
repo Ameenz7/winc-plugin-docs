@@ -58,7 +58,7 @@ Jupyter 笔记本的读取、编辑和运行。它是可编辑的文件页面，
 - **`winc/focus`、`winc/reveal`、`winc/scrolled`、`winc/focused`。** 控制单元格间的焦点和滚动。
 - 页面节点包括 `markdown`、`code`、`image`、`svg`、`animation`、`progress`、`tabs`、`box` 和 `input`。
 
-它声明的权限是自己的程序和 `file`。保存流程的消息见[文档与文件](/docs/code-plugins/files.md)的「文件页面」，页面事件见[页面](/docs/code-plugins/pages.md)。
+它声明的权限是自己的程序和 `file`。保存流程的消息见[文件页面](/docs/code-plugins/files.md#文件页面)，页面事件见[页面](/docs/code-plugins/pages.md)。
 
 ## pdfium
 

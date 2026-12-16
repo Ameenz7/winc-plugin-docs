@@ -46,7 +46,7 @@ weight: 160
 
 - 语言文件被进程用 JSON 解析时必须是严格的 JSON，不能写清单的语言文件允许的注释。
 - 进程的文字可以带 `{名称}` 形式的占位符，由进程自己替换。清单中的 `%键%` 必须是整个值，不能带占位符。
-- 每个语言文件都应有全部的键。官方仓库的检查要求所有语言文件的键相同，且每个键都被清单或进程的源码引用，见下文「官方仓库的布局」。
+- 每个语言文件都应有全部的键。官方仓库的检查要求所有语言文件的键相同，且每个键都被清单或进程的源码引用，见下文的[官方仓库的布局](#官方仓库的布局)。
 
 共享的 Rust 库 `winc-plugin`（见下文）的 `Messages` 已经实现了这个流程。
 
@@ -95,11 +95,11 @@ SVG 图标文件的规则与按钮图标相同。
 - 路径符合[目录结构与路径](/docs/start/layout.md#路径规则)，路径上不能有符号链接，目标必须是普通文件。
 - 文件不超过 16 KiB，必须是有效的 UTF-8 和可解析的 SVG。
 - 图标按约 16 像素的边长栅格化，只使用形状的不透明度，以界面当前的文字色绘制，图标中写的颜色不起作用。文字不绘制，须先转成路径，外部图片不加载。
-- 不符合要求时，清单中的图标在插件页面中报告「无法加载插件图标 …：<原因>。」，原因为文件缺失、过大、无法解析或不是普通文件，按钮改为显示标题。
+- 不符合要求时，清单中的图标在插件的「问题」中报告「无法加载插件图标 …：<原因>。」，原因为文件缺失、过大、无法解析或不是普通文件，按钮改为显示标题。
   进程给出的节点图标无法使用时，被当作没有写 `icon`。
 
 进程给出的图标按字符串缓存，每个进程保留最近两代，每代至多 128 项。图标路径是进程运行时才决定的，`winc plugin check` 与 `winc plugin pack` 不知道它们，
-`winc plugin pack` 只打包清单引用的图标，因此只被进程用到的 SVG 文件不会进入压缩包，见下文「用 `winc plugin pack` 打包」。
+`winc plugin pack` 只打包清单引用的图标，因此只被进程用到的 SVG 文件不会进入压缩包，见下文的[用 `winc plugin check` 与 `winc plugin pack`](#用-winc-plugin-check-与-winc-plugin-pack)。
 
 官方仓库把各插件用到的 SVG 集中在顶层的 `shared-icons/`，各插件把需要的文件原样复制到自己的 `icons/`，两处文件必须逐字节相同。
 
@@ -272,7 +272,7 @@ python3 -I scripts/binaries.py native-v1.0.0
    用 Git 发布时把 `.winc-bin/` 写入 `.gitignore`。
 5. 先发布压缩包，再提交写有校验值的清单。不要替换已发布的压缩包。
 
-同一仓库里放多个插件时，每个插件各占一个顶层文件夹，规则同[安装、更新与移除](/docs/usage/install.md#安装)中「一个来源中的多个插件」。
+同一仓库里放多个插件时，每个插件各占一个顶层文件夹，规则见[一个来源中的多个插件](/docs/usage/install.md#一个来源中的多个插件)。
 
 ## 共享库 `winc-plugin`
 
@@ -307,7 +307,7 @@ winc-plugin = { path = "../crates/winc-plugin" }
 | `wire` | `MAX_FRAME`，`read`，`read_limited`，`write`，`encode`，`decode` | `Content-Length` 帧的读写（单帧正文至多 100 MiB，`read_limited` 可自定上限），以及标准 base64 的编码与严格解码 |
 | `error` | `Fault`，`Reply`，`RpcError` | `Fault` 是带协议错误码的失败，包括 `Method`（`-32601`）、`Invalid`（`-32602`）、`Limit`（`-32001`）、`Stale`（`-32002`）、`Readonly`（`-32003`）、`Busy`（`-32005`）、`Target`（`-32006`）、`Failed`（`-32007`）、`Cancelled`（`-32800`）。`RpcError` 的说明在发送时按当前语言查找。`Reply` 是 `Result<Value, RpcError>` |
 | `host` | `Host`，`Id`，`Cancel`，`Init`，`Request`，`Incoming`，`MAX_SAFE_INTEGER` | 与 Winc 的连接。`Host` 序列化输出，发送通知和请求（`notify`、`request`、`request_then`、`cancel_request`），应答请求（`respond`，超过应答上限时改为 `Limit` 错误），在独立线程中读取消息（`spawn_stdin_reader`）。`Id` 校验请求标识。`Cancel` 是请求的取消标志。`Init` 保存 `winc/initialize` 的参数，提供 `protocol`、`locale`、`capabilities` 和 `reply_limit`。`Incoming` 是读到的消息，包括请求、通知、取消或退出 |
-| `messages` | `Messages` | 语言表，见上文「本地化」 |
+| `messages` | `Messages` | 语言表，见上文的[本地化](#本地化) |
 | `serve` | `serve`，`Handler`，`Call`，`Plan`，`Lane` | 分派循环。`serve(messages, handler)` 在标准输入输出上服务 Winc，直到 `winc/exit` 或输入结束。`Handler` 有 `notify` 与 `request` 两个必需方法，以及可选的 `plan`（决定请求在主线程还是后台线程执行，并按组限制排队数，超出时应答 `Busy`）和 `close`。`Call` 带有请求标识、方法、参数和取消标志，`then_notify` 可以排队在应答之后发送的通知。处理函数 panic 只使这一个请求失败 |
 | `lease` | `Lease`，`Content`，`Location`，`Output`，`io_fault` | Winc 租借的暂存文件和文档位置。`Lease` 是 `{token, path}`，`Content` 带字节数，`Location` 是本机路径或 SSH 主机上的路径，`Output` 是正在写入的暂存文件，写超出上限或被取消时失败。读写时会检查路径不含 `..`、是未被链接的普通文件、不与受保护的文件相同 |
 | `stage` | `FileMount`，`Revert`，`SaveRequest`，`SaveFinished` | 文档视图的暂存请求，包括 `winc/viewLayout`（文件输入）、`winc/revert`、`winc/save`、`winc/saveFinished`，见[文档视图与预览](/docs/code-plugins/document-views.md) |
