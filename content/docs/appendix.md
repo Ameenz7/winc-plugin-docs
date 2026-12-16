@@ -32,7 +32,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 | 书签       | `toggleBookmark` `nextBookmark` `previousBookmark` `listBookmarks`                                                  |
 | 界面       | `toggleSidebar` `showFiles` `showOutline` `zoomIn` `zoomOut` `settings` `keyboardShortcuts`                         |
 
-完整列表见「设置 → 键盘快捷键」。
+完整列表见「设置 → 快捷键」。
 
 ## 15.3 主题颜色键
 
@@ -73,17 +73,18 @@ plugin.json
 ├── winc               字符串    必需   比较式，以逗号分隔
 ├── description        字符串    可选
 ├── permissions        数组      可选   "process" 或 { kind, command, args? }
-├── requires           数组      可选   { program, fallback?, message?, url? }
+├── requires           数组      可选   { program, fallback?, message?, url?, install? }
 ├── problemPatterns    对象      可选   名称到问题模式的映射
+├── main               对象      可选   代码插件的进程 { command, platforms?, documents?, completion?, binaries? }
 └── contributes        对象      可选
     ├── themes             [路径]
     ├── languages          [{ language, extensions?, fileNames?, editor? }]
-    │                      [{ id, name, extensions?, fileNames?, lineComments?, blockComments?,
+    │                      [{ id, name, extensions?, fileNames?, extends?, lineComments?, blockComments?,
     │                         nestedComments?, indentUnit?, indentAfter?, singleQuotes?,
     │                         backticks?, tripleQuotes?, surround?, nameChars?, grammar?, editor? }]
     │                      editor: { tabWidth?, insertSpaces?, wordWrap?, rulers?, formatOnSave? }
     ├── grammarFragments   [路径]
-    ├── languageServers    [{ language, command, localBin?, when? }]           启动程序
+    ├── languageServers    [{ language, command, args?, env?, localBin?, when? }]   启动程序
     ├── formatters         [{ language, command, formatOnSave?, localBin?,     启动程序
     │                         when? }]
     ├── fixers             [{ language, command, localBin?, when? }]           启动程序
@@ -93,7 +94,7 @@ plugin.json
     │                         stdin?, output?, save?, problemPattern?, runOnSave?,
     │                         when?, confirm?, requires? }]
     │                      command、args、cwd、env 可写成 { macos?, linux?, windows?, default? }
-    ├── menus              [{ command, where, title?, icon?, when? }]
+    ├── menus              [{ command, where, title?, icon?, position?, when? }]
     ├── buttons            [{ command, where, title, icon?, when? }]
     ├── settings           [{ key, title, description?, type, default?, options?, optionLabels?,
     │                         placeholder?, multiline?, extensions?, min?, max?, integer?,
@@ -102,7 +103,8 @@ plugin.json
     │                         placeholder?, min?, max?, integer?, pattern?, patternMessage?,
     │                         options?, optionLabels?, extensions?, flag?, offFlag?, discover? }]
     │                      discover: { files?, path?, command?, browse?, auto? }
-    └── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
+    ├── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
+    └── pages              [{ id, title, opens?, where?, preview?, icon? }]   代码插件的页面，需要 main
                            fields: [key | { key, when? } | { title, label, command, when? }]
 when: { languages?, extensions?, fileNames?, projectFiles?, settings?, remote?, platforms?, values? }
       values 只用于对话框行，languageServers、formatters、fixers 的 when 只用 settings
