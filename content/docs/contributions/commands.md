@@ -410,6 +410,45 @@ weight: 80
 - 命令、菜单项和按钮不因程序找不到而隐藏。
 - 命令的 `requires` 写法有误时，该命令无效并作为问题报告。
 
+### 安装命令
+
+`requires` 的一项可以写 `install`，值为本插件中安装该程序的命令的标识，不含插件标识，写法与命令的 `id`
+相同。清单顶层的 `requires` 和命令自己的 `requires` 都可以写。
+
+```jsonc
+{
+  "id": "acme.typecheck",
+  "name": "Type check",
+  "version": "1.0.0",
+  "winc": ">=0.2.441",
+  "permissions": [
+    { "kind": "process", "command": "mypy" },
+    { "kind": "process", "command": "pipx" }
+  ],
+  "requires": [
+    { "program": "mypy", "install": "install-mypy", "url": "https://mypy.readthedocs.io/en/stable/getting_started.html" }
+  ],
+  "contributes": {
+    "commands": [
+      { "id": "install-mypy", "title": "Install mypy", "command": "pipx install mypy", "in": "terminal" },
+      { "id": "typecheck", "title": "Type Check", "command": "mypy", "args": ["."], "in": "background" }
+    ]
+  }
+}
+```
+
+- 程序找不到而提示时，按钮「安装」运行这个命令。写了 `url` 时，「安装方法」按钮仍在，打开 `url`。程序来自有值的
+  设置时，按钮仍为「打开设置」，不提供「安装」。插件页面的「需要的程序」一行也在「安装方法…」旁给出「安装」。
+- 「安装」与从命令面板运行这个命令相同，权限、批准、运行时输入和确认照常进行。从设置页面点击时，设置页面先关闭，
+  独立的设置窗口则交给编辑窗口运行，使终端和对话框可见。
+- 安装命令不要求它自己安装的程序，这个程序找不到时安装命令仍可运行。
+- 安装命令以退出码 0 结束后，Winc 在命令运行的主机上刷新查找程序用的 `PATH`，所有窗口都刷新后重新
+  查找插件页面中的程序。运行命令的窗口在状态栏提示「已找到「<程序>」」，仍找不到时提示「安装命令已执行完毕，但仍未
+  找到「<程序>」。请检查其所在目录是否已加入 PATH。」，同时收起这个程序的「安装」提示。被停止或失败的
+  运行不重新查找。
+- `install` 的值不是有效的命令标识时，这一项无效并报告。命令不存在时，清单检查（`winc plugin check` 和编辑器
+  中的实时检查）报告「<键>的值 … 不是此插件的命令」，提示中不显示「安装」，只保留「安装方法」。
+
 ## 问题位置
 
 `problemPattern` 可以是一个模式对象、一个模式名称，或至多 4 项的数组，数组的每一项是模式对象或名称。名称
