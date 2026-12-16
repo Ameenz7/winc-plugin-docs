@@ -141,6 +141,7 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | `revision`        | 数字     | 能力修订号，目前为 33，每次协议内新增功能时增加                                                          |
 | `nodes`           | 字符串数组 | 页面节点的类型：`documentView`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs` |
 | `nodeProperties`  | 对象     | 键为节点类型，值为该类型接受的字段名数组，字段含义见 [14.7 页面节点](/docs/code-plugins/nodes.md)       |
+| `inputKeys`       | 字符串数组 | 输入框的 `keys` 可以声明的按键名：`up`、`down`、`tab`、`shift+tab`、`enter`、`escape`                 |
 | `changeProperties`| 对象     | 键为控件类型，值为 `winc/change` 的 `property` 可取的值：`checkbox`、`select`、`slider` 为 `value`，`play` 为 `value`、`playing`、`repeat`，`tabs` 为 `selected` |
 | `notifications`   | 字符串数组 | 插件进程可以发给 Winc 的通知，共 14 个                                                                 |
 | `requests`        | 字符串数组 | 插件进程可以发给 Winc 并得到应答的请求，共 16 个                                                       |
@@ -478,6 +479,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | `winc/input`               | 输入框的文字变化                                                    | [14.6 页面](/docs/code-plugins/pages.md)                   |
 | `winc/change`              | 复选框、选择、滑块、播放控件、标签组的值变化                        | [14.6 页面](/docs/code-plugins/pages.md)                   |
 | `winc/submit`              | 在输入框中提交                                                      | [14.6 页面](/docs/code-plugins/pages.md)                   |
+| `winc/key`                 | 输入框声明的按键被按下                                              | [14.6 页面](/docs/code-plugins/pages.md)                   |
 | `winc/documentOpened`      | 插件跟踪的文本文档打开                                              | [14.8 文档与文件](/docs/code-plugins/files.md)             |
 | `winc/documentChanged`     | 跟踪的文档的增量或整份文本                                          | [14.8 文档与文件](/docs/code-plugins/files.md)             |
 | `winc/documentClosed`      | 跟踪的文档关闭                                                      | [14.8 文档与文件](/docs/code-plugins/files.md)             |

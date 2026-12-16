@@ -501,6 +501,7 @@ SVG 的受限规则：
 | `disabled`    | 布尔值 | 否   | `false`  | 变暗，忽略输入，`Tab` 跳过它。文字和撤销记录保留                                             |
 | `multiline`   | 布尔值 | 否   | `false`  | 多行输入框，只对 `kind` 为 `"text"` 有效                                                     |
 | `submit`      | 字符串 | 否   | `"modifier"` | 多行输入框的提交键。`"enter"` 表示回车提交，`Shift+Enter` 换行。单行输入框忽略它      |
+| `keys`        | 字符串数组或 `null` | 否 | 无 | 由插件自己处理的按键，最多 16 项，名称取自 `up`、`down`、`tab`、`shift+tab`、`enter`、`escape`，见下文「声明按键」。含未知名称、不是字符串、不是数组或超过 16 项时节点无效 |
 
 - `value` 只是初始文字。同一个 `id` 的输入框存在期间，再次渲染不会改写已有的文字，用户的编辑也保留。需要替换文字时用
   `winc/setInput`。输入框从树中消失时它的文字随之丢弃，再次出现时从 `value` 重新开始。改变 `kind` 或 `multiline`
@@ -518,9 +519,27 @@ SVG 的受限规则：
 - 输入法正在组字时，确认组字的 `Enter` 不会提交。
 - 文字每次变化后，Winc 每帧最多发出一条 `winc/input`，`value` 是当前全文。提交时，尚未发出的变化先作为
   `winc/input` 发出，再发出 `winc/submit`，其 `value` 也是全文。
-- `Escape` 离开编辑，焦点留在输入框上，作为 `Tab` 和 `Shift+Tab` 的起点。
+- `Escape` 离开编辑，焦点留在输入框上，作为 `Tab` 和 `Shift+Tab` 的起点。声明了 `keys` 的按键例外，见下文。
 - 输入框在页面关闭或进程退出时的处理见 [14.6 页面](/docs/code-plugins/pages.md)。
 - 页面输入框共享一个 32 MiB 的撤销和重做预算，超出时清除受影响的历史，不会出现撤销时跳过某次编辑的情况。
+
+#### 声明按键
+
+`keys` 列出输入框要自己处理的按键，例如在输入框下方显示建议列表时用方向键选择、用回车采纳。`capabilities.inputKeys` 列出当前 Winc 接受的名称。
+
+- 输入框有焦点时，声明过的按键不执行默认动作，例如移动光标、递增数字、插入制表符、移动焦点、离开输入框或提交。Winc 改为发出 `winc/key`，
+  参数是 `page`、`tab`、`id` 和 `key`，`key` 是声明的名称，发出之前先发出该输入框尚未发出的 `winc/input`。事件细节见 [14.6 页面](/docs/code-plugins/pages.md)。
+- 名称精确匹配没有修饰键的按键。`Shift+Enter`、`Shift+Up` 和带 `Ctrl`、`Alt`、`Cmd` 的按键保持默认动作，`shift+tab` 只匹配 `Shift+Tab`。
+- 声明了 `enter` 时，它优先于 `submit` 为 `"enter"` 的设置和单行输入框默认的提交，这时不发 `winc/submit`。
+- 输入法正在组字时按下的键不会发出。没有声明的按键保持默认动作。
+- 缺少 `keys` 或为 `null` 表示没有。列表可以随时用 `winc/update` 替换这个输入框来改变，例如只在建议列表显示时才声明方向键和回车。
+  这样的更新保留输入框已有的文字、光标、选区、撤销记录、焦点和组字状态。`value` 只是初始文字，所以更新不会改写文字。
+  更新恰好替换了有焦点的输入框时，即使正在组字也会应用。
+- 可编辑的代码框忽略 `keys`。
+
+```json
+{"type": "input", "id": "command", "placeholder": "命令", "keys": ["up", "down", "tab", "enter", "escape"]}
+```
 
 ```json
 {"type": "input", "id": "filter", "placeholder": "筛选", "value": ""}

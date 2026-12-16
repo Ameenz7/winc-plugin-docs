@@ -369,7 +369,7 @@ Winc 发给插件进程的通知，告知一个可编辑的文件页面所示的
 
 - 只有已渲染的页面才发送控件事件。页面显示「正在启动」，或进程已经停止时，不发送。
 - 点击落在已经过期的页面内容上（内容、显示状态、控件或滚动位置在按下和松开之间变化）时，点击被忽略。
-- 输入先于其他事件：发送 `winc/click`、`winc/activate`、`winc/submit`、`winc/focused` 和 `winc/pageClosed` 之前，Winc 先发出相关标签中尚未发出的
+- 输入先于其他事件：发送 `winc/click`、`winc/activate`、`winc/submit`、`winc/key`、`winc/focused` 和 `winc/pageClosed` 之前，Winc 先发出相关标签中尚未发出的
   `winc/input`，再发出尚未发出的 `winc/change`。因此插件收到 `winc/click` 时，之前输入框的内容已经通过 `winc/input` 到达。
 - 合并：同一个输入框的连续编辑每帧至多发一条 `winc/input`，带最新的全文。同一个控件的同一个属性每帧至多发一条 `winc/change`，带最新的值，
   滑块拖动结束时发送最终取值。
@@ -382,6 +382,7 @@ Winc 发给插件进程的通知，告知一个可编辑的文件页面所示的
 | `winc/click`       | 是         |                                                                                       |
 | `winc/activate`    | 是         |                                                                                       |
 | `winc/submit`      | 是         |                                                                                       |
+| `winc/key`         | 是         |                                                                                       |
 | `winc/change`      | 手动改变时是 | 播放控件按时钟自动递增产生的 `winc/change` 不算。有 `id` 的标签组选择改变也算          |
 | `winc/input`       | 否         |                                                                                       |
 | `winc/focused`     | 否         |                                                                                       |
@@ -478,6 +479,23 @@ Winc 发给插件进程的通知，告知一个可编辑的文件页面所示的
 
 ```json
 {"jsonrpc":"2.0","method":"winc/submit","params":{"page":"database","tab":7,"id":"filter","value":"Ada"}}
+```
+
+### `winc/key`
+
+输入框声明了 `keys`，用户在它有焦点时按下其中一个键时发送，这个键不执行默认动作。发送之前，如果该输入框有尚未发出的改动，先发 `winc/input`。
+
+| 字段   | 类型   | 必需 | 说明                                                                 |
+| ------ | ------ | ---- | -------------------------------------------------------------------- |
+| `page` | 字符串 | 是   | 页面标识                                                             |
+| `tab`  | 整数   | 是   | 标签的编号                                                           |
+| `id`   | 字符串 | 是   | 输入框的标识                                                         |
+| `key`  | 字符串 | 是   | 声明的名称：`up`、`down`、`tab`、`shift+tab`、`enter` 或 `escape`    |
+
+输入法正在组字时不发送。`winc/key` 不带 `version`。哪些按键可以声明和它们的匹配规则见 [14.7.1 内容与控件节点](/docs/code-plugins/nodes-content.md)。
+
+```json
+{"jsonrpc":"2.0","method":"winc/key","params":{"page":"agent","tab":3,"id":"input","key":"down"}}
 ```
 
 ### `winc/change`

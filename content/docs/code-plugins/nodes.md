@@ -81,6 +81,7 @@ weight: 70
 | `winc/submit`   | `input`、可编辑的 `code`                     | `id`                                | `value`：当前全文              |
 | `winc/change`   | `checkbox`、`select`、`slider`、`play`、有 `id` 的 `tabs` | `id`                  | `property` 和 `value`          |
 | `winc/activate` | 带 `id` 且 `activate` 为 `true` 的 `box` 和 `markdown` | `id`                   |                                |
+| `winc/key`      | 声明了 `keys` 的 `input`                     | `id`                                | `key`：声明的按键名            |
 
 `winc/change` 的 `property` 与 `value` 对应如下，字段名也在 `capabilities.changeProperties` 中列出：
 
