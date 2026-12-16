@@ -369,7 +369,7 @@ Winc 发给插件进程的通知，告知一个可编辑的文件页面所示的
 
 - 只有已渲染的页面才发送控件事件。页面显示「正在启动」，或进程已经停止时，不发送。
 - 点击落在已经过期的页面内容上（内容、显示状态、控件或滚动位置在按下和松开之间变化）时，点击被忽略。
-- 输入先于其他事件：发送 `winc/click`、`winc/activate`、`winc/submit`、`winc/key`、`winc/focused` 和 `winc/pageClosed` 之前，Winc 先发出相关标签中尚未发出的
+- 输入先于其他事件：发送 `winc/click`、`winc/activate`、`winc/submit`、`winc/key`、`winc/paste`、`winc/focused` 和 `winc/pageClosed` 之前，Winc 先发出相关标签中尚未发出的
   `winc/input`，再发出尚未发出的 `winc/change`。因此插件收到 `winc/click` 时，之前输入框的内容已经通过 `winc/input` 到达。
 - 合并：同一个输入框的连续编辑每帧至多发一条 `winc/input`，带最新的全文。同一个控件的同一个属性每帧至多发一条 `winc/change`，带最新的值，
   滑块拖动结束时发送最终取值。
@@ -383,6 +383,8 @@ Winc 发给插件进程的通知，告知一个可编辑的文件页面所示的
 | `winc/activate`    | 是         |                                                                                       |
 | `winc/submit`      | 是         |                                                                                       |
 | `winc/key`         | 是         |                                                                                       |
+| `winc/paste`       | 是         |                                                                                       |
+| `winc/drop`        | 是         |                                                                                       |
 | `winc/change`      | 手动改变时是 | 播放控件按时钟自动递增产生的 `winc/change` 不算。有 `id` 的标签组选择改变也算          |
 | `winc/input`       | 否         |                                                                                       |
 | `winc/focused`     | 否         |                                                                                       |
@@ -496,6 +498,38 @@ Winc 发给插件进程的通知，告知一个可编辑的文件页面所示的
 
 ```json
 {"jsonrpc":"2.0","method":"winc/key","params":{"page":"agent","tab":3,"id":"input","key":"down"}}
+```
+
+### `winc/paste`
+
+`images` 为 `true` 的输入框有焦点，用户粘贴时剪贴板里有图片，Winc 对每张图片发送一条，不再向输入框插入文字。发送之前，如果该输入框有尚未发出的改动，先发 `winc/input`。
+
+| 字段   | 类型   | 必需 | 说明                                         |
+| ------ | ------ | ---- | -------------------------------------------- |
+| `page` | 字符串 | 是   | 页面标识                                     |
+| `tab`  | 整数   | 是   | 标签的编号                                   |
+| `id`   | 字符串 | 是   | 输入框的标识                                 |
+| `mime` | 字符串 | 是   | `image/png` 或 `image/jpeg`                  |
+| `data` | 字符串 | 是   | 图片内容，标准 base64 编码                   |
+
+位图以 PNG 发送，剪贴板中的文件只有内容是 PNG 或 JPEG 的才发送，一次粘贴至多 8 个。图片超过 3000000 字节或位图超过 8000000 像素时不发送，Winc 显示提示。
+
+### `winc/drop`
+
+用户把文件拖到 `images` 为 `true` 的输入框或 `drop` 为 `true` 的容器上放下时发送，每次放下一条。
+
+| 字段    | 类型       | 必需 | 说明                                                                  |
+| ------- | ---------- | ---- | --------------------------------------------------------------------- |
+| `page`  | 字符串     | 是   | 页面标识                                                              |
+| `tab`   | 整数       | 是   | 标签的编号                                                            |
+| `id`    | 字符串     | 是   | 输入框或容器的标识                                                    |
+| `paths` | 字符串数组 | 是   | 至多 32 个本机普通文件的绝对路径                                      |
+
+来源可以是系统文件管理器、本窗口的文件树或其他窗口的文件树。目录、远端文件和路径不是有效文字的项被略去，没有剩下的路径时不发送。
+`winc/drop` 授权插件读取恰好这些文件，见 [14.8 文档与文件](/docs/code-plugins/files.md)。
+
+```json
+{"jsonrpc":"2.0","method":"winc/drop","params":{"page":"agent","tab":3,"id":"message","paths":["/Users/me/notes/todo.md"]}}
 ```
 
 ### `winc/change`

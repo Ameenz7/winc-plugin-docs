@@ -501,6 +501,7 @@ SVG 的受限规则：
 | `disabled`    | 布尔值 | 否   | `false`  | 变暗，忽略输入，`Tab` 跳过它。文字和撤销记录保留                                             |
 | `multiline`   | 布尔值 | 否   | `false`  | 多行输入框，只对 `kind` 为 `"text"` 有效                                                     |
 | `submit`      | 字符串 | 否   | `"modifier"` | 多行输入框的提交键。`"enter"` 表示回车提交，`Shift+Enter` 换行。单行输入框忽略它      |
+| `images`      | 布尔值 | 否   | `false`  | 为 `true` 时输入框接收粘贴的图片和拖来的文件，见下文「图片与文件」                           |
 | `keys`        | 字符串数组或 `null` | 否 | 无 | 由插件自己处理的按键，最多 16 项，名称取自 `up`、`down`、`tab`、`shift+tab`、`enter`、`escape`，见下文「声明按键」。含未知名称、不是字符串、不是数组或超过 16 项时节点无效 |
 
 - `value` 只是初始文字。同一个 `id` 的输入框存在期间，再次渲染不会改写已有的文字，用户的编辑也保留。需要替换文字时用
@@ -536,6 +537,24 @@ SVG 的受限规则：
   这样的更新保留输入框已有的文字、光标、选区、撤销记录、焦点和组字状态。`value` 只是初始文字，所以更新不会改写文字。
   更新恰好替换了有焦点的输入框时，即使正在组字也会应用。
 - 可编辑的代码框忽略 `keys`。
+
+#### 图片与文件
+
+`images: true` 的输入框可以把图片和文件交给插件，例如聊天输入区的粘贴截图和拖入附件：
+
+- 输入框有焦点而剪贴板里有图片或图片文件时，粘贴不再向输入框插入文字，而是对每张图片各发一条 `winc/paste`，参数是 `page`、`tab`、`id`、
+  `mime`（`image/png` 或 `image/jpeg`）和 `data`（图片内容的 base64 编码）。每条都在该输入框尚未发出的 `winc/input` 之后发出。
+- 剪贴板中的位图以 PNG 发送。剪贴板中的文件只有内容是 PNG 或 JPEG 的才算，一次粘贴至多发送 8 个（限额名 `pastedImages`）。
+- 图片超过 3000000 字节（限额名 `image`），或位图超过 8000000 像素时不发送，Winc 显示提示。剪贴板里没有可用的图片时，粘贴照常插入文字。
+- 从系统文件管理器、本窗口的文件树或其他窗口的文件树拖到这个输入框上的文件，每次放下发一条 `winc/drop`，参数是 `page`、`tab`、`id` 和 `paths`。
+  来自系统或其他窗口的文件拖到输入框上方时，Winc 高亮输入框。`paths` 至多 32 个（限额名 `dropFiles`）本机普通文件的绝对路径，目录、远端文件和路径不是有效文字的项被略去，
+  没有剩下的路径时不发送。`disabled` 的输入框不接收放下的文件。
+- 放下的文件算用户交给插件的，插件可以用 `winc/readFile` 读取恰好这些路径，不受清单中 `file` 权限范围的限制，见 [14.8 文档与文件](/docs/code-plugins/files.md)。
+- `winc/paste` 和 `winc/drop` 都算用户操作，见 [14.6 页面](/docs/code-plugins/pages.md)。
+
+```json
+{"type": "input", "id": "message", "multiline": true, "images": true, "placeholder": "输入消息，可以粘贴图片"}
+```
 
 ```json
 {"type": "input", "id": "command", "placeholder": "命令", "keys": ["up", "down", "tab", "enter", "escape"]}

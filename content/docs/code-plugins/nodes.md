@@ -61,11 +61,11 @@ weight: 70
 | `image`        | 位图或 SVG 图片                        | 否          | `winc/click`（热点）                 |
 | `svg`          | 矢量图                                 | 否          | `winc/click`（热点）                 |
 | `animation`    | 逐帧播放的图片或矢量图                 | 否          | 无                                   |
-| `box`          | 把子节点排成一列或一行的容器           | 否          | `winc/activate`、`winc/click`        |
+| `box`          | 把子节点排成一列或一行的容器           | 否          | `winc/activate`、`winc/click`、`winc/drop` |
 | `tabs`         | 标签组或折叠面板                       | 否          | `winc/change`                        |
 
 「必须有 `id`」指缺少有效且唯一的 `id` 时节点被丢弃。其他节点的 `id` 可以省略，但没有 `id` 就不能用
-`winc/update` 替换它，`box` 的滚动位置保持、`activate` 和 `click` 也依赖 `id`。
+`winc/update` 替换它，`box` 的滚动位置保持、`activate`、`click` 和 `drop` 也依赖 `id`。
 
 ### 事件字段
 
@@ -82,6 +82,8 @@ weight: 70
 | `winc/change`   | `checkbox`、`select`、`slider`、`play`、有 `id` 的 `tabs` | `id`                  | `property` 和 `value`          |
 | `winc/activate` | 带 `id` 且 `activate` 为 `true` 的 `box` 和 `markdown` | `id`                   |                                |
 | `winc/key`      | 声明了 `keys` 的 `input`                     | `id`                                | `key`：声明的按键名            |
+| `winc/paste`    | `images` 为 `true` 的 `input`                | `id`                                | `mime` 和 `data`：图片类型和 base64 内容 |
+| `winc/drop`     | `images` 为 `true` 的 `input`，`drop` 为 `true` 的 `box` | `id`                  | `paths`：放下的文件的绝对路径  |
 
 `winc/change` 的 `property` 与 `value` 对应如下，字段名也在 `capabilities.changeProperties` 中列出：
 
@@ -333,6 +335,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 | `align`      | 字符串     | 否   | 无     | `"center"`：竖排容器中的子节点居中                                                        |
 | `activate`   | 布尔值     | 否   | `false` | 双击或聚焦后按回车时发出 `winc/activate`，需要 `id`                                       |
 | `click`      | 布尔值     | 否   | `false` | 整个容器是一个点击目标，点击时发出 `winc/click`，需要唯一的 `id`，见下文「点击」          |
+| `drop`       | 布尔值     | 否   | `false` | 接收拖来的文件并发出 `winc/drop`，需要唯一的 `id`，见下文「接收文件」                     |
 | `backdrop`   | 对象       | 否   | 无     | 一个 `svg` 节点，画在子节点之后作为背景。其他类型的节点使整个 `box` 无效                   |
 
 #### 竖排和横排
@@ -394,6 +397,12 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 - 在可点击的容器内按下鼠标不会开始选择文字。
 - 可点击的容器计入页面的控件数上限，见 [14.5.1 协议限额](/docs/code-plugins/protocol-reference.md)。没有有效且唯一的 `id` 时 `click` 被忽略。
 - `click` 缺省为 `false`，也可以用 `winc/update` 改变。
+
+#### 接收文件
+
+`drop: true` 且有唯一 `id` 的 `box` 接收从系统文件管理器、本窗口或其他窗口的文件树拖来的文件，每次放下发一条 `winc/drop`，参数是 `page`、`tab`、`id` 和
+`paths`。字段、数量限制、授权和不发送的情形与输入框的 `images` 相同，见 [14.7.1 内容与控件节点](/docs/code-plugins/nodes-content.md)中 `input` 一节的
+「图片与文件」。来自系统和其他窗口的文件拖到容器上方时 Winc 高亮容器。没有有效且唯一的 `id` 时 `drop` 被忽略。
 
 #### 背景图
 
