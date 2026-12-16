@@ -44,6 +44,7 @@ weight: 51
 | `controls`         | 4096 个                    | 一个页面的控件数：按钮、输入框、可编辑代码框、复选框、选择、滑块、播放控件、带 `id` 的链接、标签组、动画和可点击的容器 |
 | `inputs`           | 64 个                      | 一个页面的普通输入框数                                                                                 |
 | `codeInputs`       | 1024 个                    | 一个页面的可编辑代码框数                                                                               |
+| `declaredKeys`     | 16 个                      | 一个输入框的 `keys` 最多声明的按键数                                                                   |
 | `playTimers`       | 4096 个                    | 一个窗口同时播放的播放控件数，含隐藏的标签                                                             |
 
 节点各字段的详细规则见 [14.7 页面节点](/docs/code-plugins/nodes.md)。
@@ -175,7 +176,11 @@ weight: 51
 | `pickItems`     | 1000 项    | `winc/showPick` 的项数                                                |
 | `promptTitle`   | 100 个字符 | `winc/showPick` 和 `winc/showInput` 的标题长度                        |
 | `promptLabel`   | 200 个字符 | 每项的文字和说明、输入框的提示的长度                                  |
-| `prompts`       | 1 个       | 一个插件同时打开的选择或输入提示数                                    |
+| `prompts`       | 1 个       | 一个插件同时打开的选择、输入或选择文件提示数                          |
+| `chooseExtensions` | 16 项   | `winc/chooseFile` 的 `extensions` 项数                                |
+| `dropFiles`     | 32 个      | 一次放下或一次 `winc/chooseFile` 交给插件的文件数                     |
+| `grantedFiles`  | 256 个     | 一个进程同时保留读取授权的文件数，超出时放弃最早的                    |
+| `pastedImages`  | 8 个       | 一次粘贴发给插件的图片文件数                                          |
 | `statusItems`   | 4 个       | 一个插件同时显示的状态栏文字项数                                      |
 | `statusId`      | 64 个字符  | 状态栏文字项的 `id` 的长度                                            |
 | `statusText`    | 48 个字符  | 状态栏文字项显示的字符数，更长的截短并以省略号结尾                    |
