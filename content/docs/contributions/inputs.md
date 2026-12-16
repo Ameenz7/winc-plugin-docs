@@ -24,7 +24,7 @@ weight: 130
 | `boolean`  | `true` 或 `false`    | 复选框                 | `flag`、`offFlag`：作为整个参数引用时代入的参数，见 [6.4 节](/docs/settings.md#展开为参数) |
 | `choice`   | `options` 中的一项，带 `discover` 时见 [6.7 节](/docs/settings.md#67-查找候选值) | 菜单 | `options`：没有 `discover` 时必需，非空且不重复。`optionLabels`：可选的显示文字，见 [3.10 节](/docs/manifest.md#310-多语言)。`discover`：打开菜单时查找候选值，见 [6.7 节](/docs/settings.md#67-查找候选值) |
 | `flags`    | `options` 中任意几项组成的数组 | 每个选项一个复选框 | `options`：必需，规则同 `flags` 设置，见 [6.1 节](/docs/settings.md#61-声明)。`optionLabels`：同 `choice` |
-| `file`     | 已有文件的路径       | 文本框和「浏览」按钮   | `extensions`：可选，小写且不含点号的扩展名列表   |
+| `file`     | 已有文件的路径       | 文本框和「浏览」按钮   | `extensions`：可选，小写的扩展名列表，不含开头的点号，可以含多段   |
 | `folder`   | 已有文件夹的路径     | 文本框和「浏览」按钮   | 无                                               |
 | `saveFile` | 将要创建或覆盖的文件 | 文本框和「浏览」按钮   | `extensions`：同上                               |
 | `secret`   | 字符串               | 遮盖内容的文本框       | `placeholder`、`pattern`、`patternMessage`：同 `text` |

@@ -38,7 +38,7 @@ weight: 80
 或者 `when` 互斥的条目之间不冲突。两个条目都写了下列某一字段且取值没有交集时，`when` 互斥：
 
 - `settings` 中的同一个键。
-- `extensions`，不区分大小写。
+- `extensions`，不区分大小写，按整项文字比较，`php` 与 `blade.php` 视为不同的取值。
 - `languages`。
 - `fileNames`，两个条目都适用于 Windows 时不区分大小写。
 - `remote`。

@@ -19,7 +19,7 @@ weight: 60
 | `offFlag`     | 字符串或字符串数组 | 否      | `boolean` 值为 `false` 时代入的参数，只能与 `flag` 一起使用。省略时不代入参数                          |
 | `placeholder` | 字符串     | 否              | 输入框空白时显示的提示，用于 `string`、`file`、`folder` 和 `secret`                                     |
 | `multiline`   | 布尔       | 否              | `string` 为 `true` 时使用多行输入框                                                                     |
-| `extensions`  | 字符串数组 | 否              | `file` 可选择的扩展名，小写且不含点号                                                                   |
+| `extensions`  | 字符串数组 | 否              | `file` 可选择的扩展名，小写，不含开头的点号，可以含多段，如 `blade.php`                                                                   |
 | `min`、`max`  | 有限数值   | 否              | `number` 的范围，`min` 不得大于 `max`                                                                   |
 | `integer`     | 布尔       | 否              | `number` 为 `true` 时只接受整数                                                                         |
 | `pattern`     | 字符串     | 否              | `string` 和 `secret` 的值须整体匹配的正则表达式，至多 1 KiB                                             |
