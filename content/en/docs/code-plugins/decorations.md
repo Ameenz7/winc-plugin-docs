@@ -1,0 +1,213 @@
+---
+title: "Colors and Change Markers"
+weight: 210
+---
+
+A code plugin can use `winc/setColors` to assign semantic colors to ranges in a document, `winc/setFileMarks` to color
+files the way Git status does, and `winc/setLineMarks` to mark changed lines next to the line numbers. All three
+messages are notifications from the plugin to Winc and have no response. Colors and line marks apply only to documents
+the plugin tracks. For how tracking works, see [Text Documents](/docs/code-plugins/documents.md#tracking-documents).
+
+The "limit name" in the tables on this page is the matching field name in `capabilities.limits` of `winc/initialize`.
+For all values, see [Limits at a glance](/docs/code-plugins/capabilities.md#limits). The plugin should rely on the
+values it receives. When the parameters of a notification are wrong, Winc ignores the message and writes a line with
+the reason to the plugin's output log. Too many invalid messages make Winc stop the process. See
+[Protocol](/docs/code-plugins/protocol.md).
+
+## Colors
+
+`winc/setColors` assigns semantic colors to ranges of a document the plugin tracks. The colors are layered on top of
+Winc's lexical coloring and the language server's semantic tokens, and the ranges from the plugin take precedence.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `document` | integer | yes | Document identifier. It must be a document the plugin is tracking |
+| `revision` | integer | yes | The document revision the colors are based on. It must be one of the 64 most recent revisions Winc sent to the plugin (limit name `revisions`) |
+| `kinds` | string array | yes | Kind names, at most 64 (limit name `colorKinds`). See the table below |
+| `data` | integer array | yes | Every 4 integers describe one colored range, see below. The length must be a multiple of 4, with at most 100000 ranges (limit name `colors`) |
+| `lines` | object | no | `{start, end}`, the first and last line counted from 1, inclusive. When given, only these lines are replaced |
+
+The 4 integers of each range in `data` are, in order:
+
+1. The line number, starting at 1.
+2. The column number, starting at 1, counted in characters.
+3. The length, counted in characters, at least 1.
+4. The kind, an index into `kinds`.
+
+Each integer must be a positive integer no greater than 9007199254740991 (the kind index starts at 0). If an index is outside `kinds`, or a range lies outside the given `lines`, the
+whole message is invalid.
+
+### Kinds
+
+The names in `kinds` are the same as the category names of language server semantic tokens. Winc maps them to its
+built-in coloring categories, and the colors come from the syntax colors of the current theme.
+
+| Name | Coloring category |
+| ---- | -------- |
+| `namespace`, `type`, `class`, `enum`, `interface`, `struct`, `typeParameter`, `typeAlias`, `typedef`, `union`, `concept`, `builtinType` | Type |
+| `parameter`, `variable` | Variable |
+| `property`, `event` | Property |
+| `enumMember` | Built-in name |
+| `function`, `method`, `macro` | Function |
+| `keyword`, `modifier` | Keyword |
+| `comment` | Comment |
+| `string`, `regexp` | String |
+| `number` | Number |
+| `decorator` | Decorator |
+
+A name that is not in the table does not make the message invalid. The ranges that use that kind are skipped, and the
+output log says "Skipped N colors with unrecognized kinds".
+
+### Replacement range and revision
+
+- Without `lines`, the message replaces all colors the plugin has given for that document. An empty `data` array clears
+  them.
+- With `lines`, only those lines are replaced and the other lines keep their earlier colors.
+- Of ranges that overlap on the same line, only the one that starts first is kept and the others are skipped.
+- When the plugin does not track the document, the message is ignored and the output log says "Ignored
+  winc/setColors: the plugin is not tracking document N". When `revision` is not among the 64 most recent revisions, the
+  message is silently ignored.
+- When the given revision is behind the current revision of the document, the colors shift along with later edits, and
+  lines covered by those edits temporarily have no color until the plugin processes the edits and sends new colors. When
+  a newer result already covers a range, a late older result is ignored. Clearing also counts as covering.
+- A plugin stores at most 500000 ranges for one document (limit name `storedColors`). An incremental update that would
+  push the total over the limit is rejected, the earlier colors are kept, and the output log says "Cleared the colors
+  the plugin gave for this document: the total exceeds the limit of 500000 ranges".
+- Colors are stored separately for each plugin and are cleared when the process stops.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "winc/setColors",
+  "params": {
+    "document": 3,
+    "revision": 18,
+    "kinds": ["keyword", "string"],
+    "data": [1, 1, 6, 0, 1, 10, 7, 1]
+  }
+}
+```
+
+This message colors 6 characters on line 1 starting at column 1 as a keyword, and 7 characters starting at column 10 as
+a string.
+
+## Change markers
+
+### File marks
+
+`winc/setFileMarks` colors files the way Git status does, to show changes the plugin determines itself.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `marks` | array | yes | The list of marks, at most 10000 entries per message (limit name `marks`) |
+| `replace` | boolean | no | When `true`, this message replaces all the plugin's earlier file marks. Otherwise only the listed files are updated. Defaults to `false` |
+
+Each mark is an object.
+
+| Field | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `path` | string | one of the two | A local path. A relative path is relative to the local workspace folder |
+| `remote` | object | one of the two | `{host, path}`, a file on the SSH host of the workspace. `path` starts with `/` and contains no `..`. The two fields cannot be given together |
+| `kind` | string or `null` | yes | `added`, `modified`, `deleted`, `renamed`, `untracked`, `ignored` or `conflict`. `null` removes the mark of this file (`capabilities.fileMarkRemoval` is `true`) |
+
+When `kind` is missing, is not one of the values above, or the location fields are wrong, the whole message is invalid.
+
+The display rules are as follows.
+
+- In the file tree, the file name, the letter badge and the tab title use Winc's Git colors. Files marked `ignored` are
+  shown dimmed, and the items under them are treated the same way.
+- Each parent directory of a file inside the workspace shows a small dot. Its color comes from the kind with the highest
+  priority below it. From lowest to highest, the order is `untracked`, `added`, `renamed`, `modified`, `conflict`.
+  `deleted` and `ignored` are not propagated upward, the same as in Git's display.
+- When several plugins mark the same file, the plugin with the earlier plugin id wins. A plugin's marks take precedence
+  over Winc's own Git status.
+- The host in `remote` must be the connected host where this window's workspace lives. Otherwise the mark is skipped and
+  the output log says "Ignored N file marks that are not on this window's host". Local paths that cannot be converted
+  to an absolute path are skipped the same way.
+- When the process stops, all the plugin's file marks are cleared.
+
+The limits are as follows.
+
+| Limit name | Value | Description |
+| ------ | ---- | ---- |
+| `marks` | 10000 | Marks per message |
+| `fileMarks` | 100000 | Marks kept per plugin. Extra marks are skipped, and the output log says "Ignored N file marks: a plugin keeps at most 100000" |
+| `markPathBytes` | 4096 | Bytes in a single path after conversion |
+| `markDepth` | 128 | Segments in a single path |
+| `markPrefixes` | 200000 | Nodes in a plugin's path tree, where shared prefixes are counted once |
+| `markStorageBytes` | 16777216 | Total bytes of the node names in the path tree |
+
+Marks that exceed a path limit are skipped, and existing marks are not affected.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "winc/setFileMarks",
+  "params": {
+    "replace": true,
+    "marks": [
+      { "path": "src/lib.rs", "kind": "modified" },
+      { "path": "target", "kind": "ignored" }
+    ]
+  }
+}
+```
+
+### Line marks
+
+`winc/setLineMarks` draws change marks next to the line numbers of a document the plugin tracks.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `document` | integer | yes | Document identifier. It must be a document the plugin is tracking |
+| `revision` | integer | yes | The document revision the marks are based on. It must be one of the 64 most recent revisions sent to the plugin |
+| `marks` | array | yes | At most 10000 entries, each `{start, end, kind}` |
+
+The fields of each entry are as follows.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `start` | integer | The first line, counted from 1 |
+| `end` | integer | The last line, counted from 1, inclusive, not less than `start`. It is not read when `kind` is `deleted` and can be omitted |
+| `kind` | string | `added`, `modified` or `deleted` |
+
+- A `deleted` mark is drawn above line `start`. The number of lines in the document plus 1 means lines were deleted at
+  the end of the document.
+- One message replaces all the line marks the plugin gave earlier for that document. When `marks` is an empty array,
+  only this plugin's marks are released.
+- Marks cannot be clicked. When a document has line marks from a plugin, Winc no longer draws its own Git marks and
+  unsaved-change marks for that document, and the marks of all plugins are merged and shown together. Overlapping marks
+  are merged, `modified` takes precedence over `added`, and `deleted` marks at the same position are drawn once. When no
+  plugin provides marks, the Git marks return.
+- When the plugin does not track the document, the message is ignored and the output log says "Ignored
+  winc/setLineMarks: the plugin is not tracking document N". When `revision` is not among the 64 most recent revisions,
+  or is older than a revision accepted earlier, the message is silently ignored, and so is an empty array.
+- When the revision is behind the current revision of the document, the marks shift along with later edits, marks on
+  lines covered by those edits are hidden until the plugin gives new marks, and marks beyond the number of lines of that
+  revision are skipped.
+- When the document closes or the process stops, the line marks are cleared.
+
+```json
+{
+  "jsonrpc": "2.0",
+  "method": "winc/setLineMarks",
+  "params": {
+    "document": 3,
+    "revision": 18,
+    "marks": [
+      { "start": 12, "end": 14, "kind": "added" },
+      { "start": 30, "end": 30, "kind": "modified" },
+      { "start": 41, "kind": "deleted" }
+    ]
+  }
+}
+```
+
+### Limits shared by colors and marks
+
+The colors and line marks given by all plugins in one window share a byte limit of 64 MiB (limit name
+`decorationBytes`). When it is exceeded, Winc first reclaims the colors and marks of the invisible document that was
+updated earliest, and updates that do not fit may be dropped. When a reclaimed document becomes visible again, Winc
+resends a full `winc/documentChanged` snapshot to the affected plugins, with `refresh` set to `true`, and the revision
+number may be the same as before. When a plugin receives such a snapshot, it should send the colors and line marks for
+that document again.

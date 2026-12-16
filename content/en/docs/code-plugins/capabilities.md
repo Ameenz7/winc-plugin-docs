@@ -1,0 +1,383 @@
+---
+title: "Other Capabilities"
+weight: 230
+---
+
+This page describes the capabilities a code plugin can use beyond pages, documents and files: showing text in the status bar,
+using language servers that Winc is already running, running programs, asking the user to pick or enter a value, and
+preloading images. It also summarizes the prerequisites of each capability, the time windows for user actions, the error
+codes and the limits. For contributing to the completion list, see [Completion](/docs/code-plugins/completion.md). For coloring
+documents and marking files and lines, see [Colors and Change Markers](/docs/code-plugins/decorations.md). For triggering actions
+with declarative contributions, see [Actions](/docs/code-plugins/actions.md). For the general rules on transport,
+`winc/initialize`, notifications and error codes, see [Protocol](/docs/code-plugins/protocol.md). For pages, see
+[Pages](/docs/code-plugins/pages.md), for nodes see [Page Nodes](/docs/code-plugins/nodes.md), and for documents and files see
+[Reading and Writing Files](/docs/code-plugins/files.md) and [Text Documents](/docs/code-plugins/documents.md).
+
+## Overview of capabilities
+
+| Capability | Messages | Direction | Prerequisite |
+| ---- | ---- | ---- | ---- |
+| [Completion](/docs/code-plugins/completion.md) | `winc/completion` | Winc to plugin, request | `main.completion` and `main.documents` in the manifest |
+| [Colors](/docs/code-plugins/decorations.md#colors) | `winc/setColors` | Plugin to Winc, notification | The document is tracked, see [Text Documents](/docs/code-plugins/documents.md#tracking-documents) |
+| [File marks](/docs/code-plugins/decorations.md#file-marks) | `winc/setFileMarks` | Plugin to Winc, notification | None |
+| [Line marks](/docs/code-plugins/decorations.md#line-marks) | `winc/setLineMarks` | Plugin to Winc, notification | The document is tracked |
+| [Status bar text](#status-bar) | `winc/setStatus`, `winc/statusClicked` | The plugin sends the former and Winc sends the latter, both notifications | None |
+| [Language servers](#language-servers) | `winc/lspServers`, `winc/lspRequest` | Plugin to Winc, request | The document is tracked |
+| [Running programs](#running-programs) | `winc/run` | Plugin to Winc, request | A `process` permission that covers the program |
+| [Pick and input](#pick-and-input) | `winc/showPick`, `winc/showInput`, `winc/chooseFile` | Plugin to Winc, request | A user action within the last 5 seconds |
+| [Images](#images) | `winc/putImage` | Plugin to Winc, notification | None |
+| [Actions](/docs/code-plugins/actions.md) | `winc/action` | Winc to plugin, notification | A `main:` target in the manifest |
+
+The limit names in the tables are the corresponding field names in `capabilities.limits` of `winc/initialize`. For how they are
+negotiated, see [Protocol](/docs/code-plugins/protocol.md). A plugin should use the values it receives and not hard-code the numbers in
+this documentation. When the parameters of a notification are invalid, Winc ignores the message and writes the reason on one line of the
+plugin's output log. Too many accumulated invalid messages make Winc stop the process, as described on the protocol page. When the
+parameters of a request are invalid, Winc returns `-32602`.
+
+## Status bar
+
+`winc/setStatus` shows a text-only item in the status bar, styled like the plugin buttons in the status bar.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `id` | string | Yes | The item identifier within the plugin, at most 64 characters (limit name `statusId`), and not empty. Sending the same identifier again updates the item |
+| `text` | string or `null` | Yes | The text to show. `null` removes the item. Otherwise leading and trailing whitespace is removed, control characters become spaces, and the text cannot be empty. Text beyond 48 characters is cut off and ends with an ellipsis (limit name `statusText`) |
+| `tooltip` | string | No | The tooltip shown on hover, at most 500 characters (limit name `statusTooltip`), with line breaks preserved |
+| `align` | string | No | `right` (the default) places the item next to the plugin's status bar buttons, and `left` places it at the start of the group on the right side of the status bar |
+
+- A plugin can show at most 4 items at the same time (limit name `statusItems`). A request to add another item is rejected, and the output log gets "Ignored winc/setStatus: a plugin can show at most 4 status bar items". Updating and removing existing items is not affected.
+- When the status bar does not have enough room, items that do not fit are not shown. When the user turns off the status bar, no items are shown.
+- When the user clicks an item, Winc sends the notification `winc/statusClicked` to the plugin with the parameters `{id}`. The click counts as the user using the plugin, so for the next 5 seconds one capability that needs a user action can be used, see [User actions](#user-actions) below.
+- When the process stops, all of its items are removed. A process that is showing status items is not stopped for being idle.
+- Items show text only, with no icon.
+
+The following is taken from the official plugin ipynb, which uses a status item to show the kernel state of the current notebook.
+
+```json
+{"jsonrpc":"2.0","method":"winc/setStatus","params":{"id":"kernel","text":"Python 3 · Idle","tooltip":"Kernel idle"}}
+```
+
+When no notebook is in the foreground, the same plugin sends `{"id":"kernel","text":null}` to remove the item.
+
+## Language servers
+
+When Winc is already running a language server for a document, a plugin can borrow it and does not need to start its own. Both requests require the plugin to be tracking the document.
+
+### `winc/lspServers`
+
+Lists the language servers that Winc runs for the document and that are ready, with the main server first.
+
+| Parameter | Type | Description |
+| ---- | ---- | ---- |
+| `document` | integer | The document identifier |
+
+The response is `{servers: [{name, encoding}]}`.
+
+| Field | Description |
+| ---- | ---- |
+| `name` | The file name of the server program without the extension. When the same program appears more than once, the second and later ones get `#2`, `#3` and so on |
+| `encoding` | The position encoding the server uses, one of `utf-8`, `utf-16` and `utf-32` |
+
+When the document has no ready language server, `servers` is an empty array.
+
+### `winc/lspRequest`
+
+Sends a request to one of the servers and returns its response.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `document` | integer | Yes | The document identifier |
+| `revision` | integer | Yes | The revision of the document the plugin read. It must equal the current revision of the document, otherwise `-32002` is returned |
+| `method` | string | Yes | The LSP method name, not empty, at most 128 bytes |
+| `params` | object | No | The parameters of the method, which must be an object. Its `textDocument`, if present, must also be an object |
+| `server` | string | No | The server name, taken from `winc/lspServers`. Defaults to the main server |
+
+The response is `{result, server, encoding}`. `result` is the server's `result` verbatim, `server` is the name of the server that actually received the request, and `encoding` is its position encoding.
+
+- Winc rewrites `params.textDocument.uri` to the address the server uses to identify the document. It writes this only when the method starts with `textDocument/` or `params` already has `textDocument`, and it adds the field when it is missing.
+  Other fields are forwarded as they are. Positions in `params` are interpreted according to the server's `encoding`.
+- **Methods that are not accepted.** `initialize`, `initialized`, `shutdown`, `exit`, methods that start with `$/`, and methods whose last segment starts with `did` or `willSave` (that is, the synchronization notifications for opening, changing, saving and closing a document).
+  Winc handles these. Changes to the document are synchronized to the server automatically before the request.
+- **`workspace/executeCommand` uses the same user action permission as `winc/applyEdit`.** The user used the plugin within the last 30 seconds, and the document was then the active document or belongs to a file page of the plugin. The permission is not consumed.
+  Without the permission, `-32004` is returned.
+- When the server returns an error, the response carries the server's own error code and message.
+
+| Error code | Case |
+| ------ | ---- |
+| `-32602` | The parameters are invalid, the method is handled by Winc or exceeds the length limit, or the document has no server with that name (or no server at all when no name is given). The message is "the document has no attached language server with that name" |
+| `-32002` | The plugin is not tracking the document, the document is closed, or `revision` is not the current revision |
+| `-32004` | `workspace/executeCommand` has no user action permission |
+| `-32005` | 8 requests are already in progress (limit name `lspRequests`) |
+| `-32001` | The server's result exceeds 4 MiB (limit name `lspResultBytes`). The message is "the language server's result is larger than 4 MiB" |
+| `-32007` | The request exceeds 30 seconds (limit name `lspRequestMs`, in milliseconds). The message is "the language server did not answer in time". When the server has stopped or cannot take the request, the message is "the language server stopped or could not take the request" |
+| `-32800` | The plugin canceled the request with `$/cancelRequest` |
+
+When the plugin stops, all of its requests that have not been answered are canceled.
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":7,"method":"winc/lspRequest","params":{"document":3,"revision":18,"method":"textDocument/documentSymbol","params":{"textDocument":{}}}}
+Winc → Plugin  {"jsonrpc":"2.0","id":7,"result":{"result":[],"server":"rust-analyzer","encoding":"utf-16"}}
+```
+
+## Running programs
+
+`winc/run` asks Winc to run a program and returns the output after it exits. The program is not started through a shell and runs on the host where the workspace is, so when the workspace is on an SSH host,
+it runs on that host. This is how a plugin runs programs on a remote host, and it is bound by the `process` permission the user approved. When the plugin process starts a program on the local machine by itself, it does not go through this request.
+For example, the kernel of the official plugin ipynb always runs on the computer that runs Winc.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `argv` | string array | Yes | The program and its arguments, 1 to 1024 items (limit name `argv`), and the first item cannot be empty. Each item is taken literally, with no variable expansion and no shell |
+| `cwd` | object | No | The working directory, `{path}` or `{remote: {host, path}}`, written like a file location. Defaults to the workspace folder, or to the local user's home directory when no folder is open |
+| `stdin` | string | No | Text written to standard input, at most 512 KiB (limit name `stdin`) |
+| `timeout` | number | No | The time limit in seconds, greater than 0 and at most 600 (limit name `runSeconds`). Defaults to 60 (limit name `defaultRunSeconds`) |
+
+There is no `env` parameter. The program uses Winc's environment on that host.
+
+The response is as follows.
+
+| Field | Type | Description |
+| ---- | ---- | ---- |
+| `code` | integer or `null` | The exit code. `null` when the program was ended by a signal or by the timeout |
+| `stdout` | string | The first 4 MiB of standard output (limit name `output`), with bytes that are not UTF-8 replaced by the replacement character |
+| `stderr` | string | The first 4 MiB of standard error, with the same rule |
+| `stdoutTruncated` | boolean | `true` when more standard output was discarded |
+| `stderrTruncated` | boolean | `true` when more standard error was discarded |
+| `timedOut` | boolean | `true` when the program was ended because of the timeout |
+
+### Permissions and locations
+
+- **The request is checked against the permissions the user approved.** `"process"` covers any program, `{ "kind": "process", "command": "<program name>" }` covers the program with that name, and the form with `args` requires the arguments in `argv` to start with the listed items.
+  The rules are the same as for permissions of declarative plugins, see [Code Plugin Permissions](/docs/code-plugins/permissions.md) and [Permissions](/docs/manifest/permissions.md).
+  When the request is not covered, `-32010` is returned with the message "The plugin does not have permission for this request."
+- A launch permission that contains `${plugin:dir}` cannot authorize `winc/run`. Such permissions are only for starting the plugin's own process, and `argv` is taken literally with no variable substitution.
+- Programs on the local machine are looked up on the effective `PATH`. On Windows, a program name with no extension or with a suffix that is only digits is looked up as `<program name>.exe`, consistent with the rule for comparing permissions.
+- When `cwd` is on a different machine than the workspace, the program runs on the machine where `cwd` is. A remote location must be on the connected SSH host where this window's workspace is, otherwise `-32006` is returned.
+  `-32006` is also returned when the workspace or connection changes after the request, with the message "The workspace or SSH connection changed. The request was cancelled."
+- The time limit starts when Winc receives the request and includes the time for queueing, looking up the program and handling the output.
+
+### Concurrency and cancellation
+
+- A plugin can have at most 8 `winc/run` requests in progress at the same time (limit name `runJobs`), and file requests are counted separately. Beyond that, `-32005` is returned with the message "the plugin already has 8 requests of this kind in progress".
+  Each request also reserves about 8 MiB of response space, and all requests share 32 MiB (limit name `replyBytes`), so the number of `winc/run` requests in progress can actually be fewer than 8.
+  In that case `-32005` is returned with the message "The plugin has too many pending replies. Try again later.", and you can retry later.
+- The plugin sends `$/cancelRequest {id}` to cancel its own `winc/run`. Winc ends the program and responds with `-32800` and the message "Request cancelled". Cancellation is advisory, and a late or unknown cancellation has no effect.
+- When the plugin process stops, all programs it started are ended and the responses are discarded.
+
+### Errors
+
+| Error code | Case |
+| ------ | ---- |
+| `-32602` | `argv`, `cwd`, `stdin` or `timeout` is invalid |
+| `-32010` | The permissions do not cover `argv` |
+| `-32006` | `cwd` is neither on the local machine nor on the connected host where the workspace is, or the workspace or connection changed |
+| `-32007` | The program cannot be started. The message is "couldn’t run \<program>: \<reason>" |
+| `-32005` | The concurrency limit has been reached |
+| `-32800` | It was canceled |
+
+When a program on an SSH host times out or the connection is interrupted, Winc cannot confirm whether the program ran. The response is an error and not `timedOut: true`. The error code is `-32007` (timeout) or `-32006` (connection interrupted), with the message
+"Winc could not confirm whether the SSH command ran. Check its effects before retrying."
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":12,"method":"winc/run","params":{"argv":["git","rev-parse","--short","HEAD"],"timeout":10}}
+Winc → Plugin  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n","stderr":"","stdoutTruncated":false,"stderrTruncated":false,"timedOut":false}}
+```
+
+This example requires the manifest to declare `{ "kind": "process", "command": "git" }` or `"process"`.
+
+## Pick and input
+
+All three requests ask the user for an answer on the spot and respond only after the user answers.
+
+### Required user action
+
+`winc/showPick`, `winc/showInput` and `winc/chooseFile` each consume one user action. That means that within the 5 seconds before the request arrives (limit name `interactionSeconds`) the user clicked the plugin's page, ran its action, opened its page, clicked its status bar item,
+or confirmed something in a Winc list or input box. One action can be used only once. When there is no such action, or when Winc is showing another input box, list, prompt or file name input, the request returns `-32008` and does not take the focus.
+When there is no user action, the message is "winc/showPick is only allowed once within 5 seconds after a click on the plugin, an action or a page you opened" (with the method name of the actual request),
+and when Winc is showing something else, the message is "Winc is showing another list or dialog".
+
+A plugin can have at most one such request waiting for the user at a time (limit name `prompts`). When one is already waiting, a new request also returns `-32008`, with the message "the plugin already has a pick or input open".
+
+When the user confirms a selection or submits input, it counts as using the plugin, and one more use is available for the next 5 seconds.
+
+### `winc/showPick`
+
+Lists a set of options in Winc's quick open panel, and the user can type text to filter them.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `title` | string | Yes | The title, at most 100 characters (limit name `promptTitle`). The right end of the panel shows "title · plugin name", or only the plugin name when the title is empty |
+| `items` | array | Yes | The options, 1 to 1000 items (limit name `pickItems`) |
+| `placeholder` | string | No | The hint of the filter box, at most 200 characters. Defaults to "Type to filter" |
+| `selected` | integer | No | The index of the item selected at first, which must be less than the number of items. Defaults to 0 |
+
+The fields of each option are as follows.
+
+| Field | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `label` | string | Yes | The option name, not whitespace only, at most 200 characters (limit name `promptLabel`), with control characters replaced by spaces |
+| `detail` | string | No | The description of the option, at most 200 characters |
+
+The filter matches both `label` and `detail`. When no option matches, the list shows "No matching items".
+
+The response is `{index}`, where `index` is the index of the chosen option in `items`, independent of the order after filtering. When the user closes the list, the response is `{index: null}`.
+
+### `winc/showInput`
+
+Shows a dialog with a single text box.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `title` | string | Yes | The dialog title, at most 100 characters |
+| `value` | string | No | The initial text of the text box, at most 10000 characters (limit name `fieldText`) |
+| `placeholder` | string | No | The hint of the text box, at most 200 characters |
+| `password` | boolean | No | When `true`, the typed text is masked and the label of the text box shows "Password", otherwise it shows "Value". Defaults to `false` |
+
+The response is `{value}`, where `value` is the submitted text. When the user cancels, the response is `{value: null}`.
+
+### `winc/chooseFile`
+
+Opens the system file selection dialog and lets the user choose existing files. This request is not blocked when an input box has focus.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `title` | string | No | The dialog title, at most 100 characters |
+| `extensions` | string array | No | Restricts the files that can be chosen, at most 16 items (limit name `chooseExtensions`). Each item is an extension without the dot, 1 to 16 letters, digits, `_`, `+` or `-`, and it is compared in lowercase |
+| `multiple` | boolean | No | When `true`, multiple files can be chosen. Defaults to `false` |
+
+The response is `{paths}`, where `paths` are absolute paths in the order of selection. When the user cancels, or when Winc cannot show the dialog, the response is `{paths: []}`, and a message is also shown when the dialog cannot be shown. Directories cannot be chosen. When the parameters are invalid, `-32602` is returned.
+
+At most 32 chosen files are kept (limit name `dropFiles`), and only regular files on the local machine are kept. They are authorized by the user, and the plugin can read exactly these paths with `winc/readFile` without the `file` permission. For the scope and duration of the authorization, see [Reading and Writing Files](/docs/code-plugins/files.md#files-the-user-hands-to-the-plugin).
+Completing a selection counts as using the plugin. When the process stops, the result of the dialog is discarded.
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":12,"method":"winc/chooseFile","params":{"title":"Choose Images","extensions":["png","jpg"],"multiple":true}}
+Winc → Plugin  {"jsonrpc":"2.0","id":12,"result":{"paths":["/Users/me/Pictures/a.png"]}}
+```
+
+### Cancellation and stopping
+
+When the plugin cancels these requests with `$/cancelRequest {id}`, the list or dialog closes and the request gets `-32800`. When the process stops, the list or dialog closes and no response is sent.
+
+The following is taken from the official plugin ipynb, which lets the user choose the kernel of a notebook.
+
+```text
+Plugin → Winc  {"jsonrpc":"2.0","id":9,"method":"winc/showPick","params":{"title":"Choose Kernel","items":[{"label":"Python 3","detail":"python3"},{"label":"Julia 1.10","detail":"julia-1.10"}],"selected":0}}
+Winc → Plugin  {"jsonrpc":"2.0","id":9,"result":{"index":1}}
+```
+
+## Images
+
+`winc/putImage` preloads an image into the process's image library, and nodes in pages then refer to it by key. When the same image is referenced from many places or needs frequent updates,
+this uses less message volume than embedding the image in every `winc/render`, and you do not need to resend the page when the image changes.
+
+| Parameter | Type | Required | Description |
+| ---- | ---- | ---- | ---- |
+| `key` | string | Yes | The image key, named by the plugin itself. It cannot be empty, is at most 128 characters (limit name `imageKey`), and contains no control characters |
+| `mime` | string | Required when adding | `image/png`, `image/jpeg`, `image/gif`, `image/webp` or `image/svg+xml` |
+| `data` | string or `null` | Yes | The image content as standard base64 (with `=` padding). `null` deletes the image for this key |
+
+- A key with the same name is replaced, and the pages that reference it update accordingly.
+- The decoded byte count cannot be 0, bitmaps cannot exceed 3000000 bytes (limit name `image`), and SVGs cannot exceed 2 MiB (limit name `svg`). When exceeded, the output log gets
+  "the image is N bytes, which exceeds the limit of M bytes". The whole message cannot exceed 4 MiB (`winc/putImage`, `winc/render` and `winc/update` are the methods that allow larger messages).
+- The image library of each process holds at most 4096 entries (limit name `imageEntries`), and the total shares 64 MiB with the images embedded in open pages (limit name `images`). When an image does not fit, Winc removes images not referenced by any page, in the order they were added,
+  and rejects the image only if it still does not fit after that. The image library is left unchanged, and the output log gets "the image for key \<key> still does not fit in the 64 MiB limit after removing unreferenced images". A plugin should therefore send `data: null` to release an image when it no longer needs it.
+- The image library belongs to the process. It is cleared when the process stops, and released when the window closes or the plugin is turned off. Pages detached from the process keep the images they still reference.
+
+Images are referenced as follows.
+
+| Location | How to write it |
+| ---- | ---- |
+| `image` node | The `key` field, without `mime` and `data` |
+| `svg` node | The `key` field. The image it points to must be `image/svg+xml`, otherwise it is not shown. You can also give the SVG text directly with `source` |
+| `backdrop` of a container | Same as the `svg` node |
+| Markdown | Write the image address as `winc-image:<key>` |
+
+Limits such as the pixel count, display size and click area of bitmaps are computed per node, see [Page Nodes](/docs/code-plugins/nodes.md). When the image that a key points to does not exist, the node shows no image.
+
+The following is taken from the official plugin ipynb, which adds an image and releases it later.
+
+```json
+{"jsonrpc":"2.0","method":"winc/putImage","params":{"key":"3f9a0c","mime":"image/png","data":"iVBORw0KGgo..."}}
+{"jsonrpc":"2.0","method":"winc/putImage","params":{"key":"3f9a0c","data":null}}
+```
+
+## User actions
+
+The following capabilities are valid only right after the user has used the plugin. Winc uses this restriction to prevent a process from opening pages, showing prompts or changing files on its own in the background. "Using" the plugin means clicking controls and links in the plugin's pages,
+running the plugin's actions, opening the plugin's pages, clicking the plugin's status bar item, and confirming in a list or input box that the plugin requested.
+
+| Capability | Time window | Description |
+| ---- | ---- | ---- |
+| `winc/showPick`, `winc/showInput` | 5 seconds | Consumes one, returns `-32008` when there is none |
+| `winc/openUrl`, `winc/openFile` | 5 seconds | Consumes one, ignored and written to the output log when there is none, see [Protocol](/docs/code-plugins/protocol.md) and [Text Documents](/docs/code-plugins/documents.md) |
+| `winc/applyEdit` | 30 seconds | Consumes one, returns `-32004` when there is none, see [Text Documents](/docs/code-plugins/documents.md) |
+| `workspace/executeCommand` (`winc/lspRequest`) | 30 seconds | Does not consume, returns `-32004` when there is none |
+
+Only a user action that happened before a message is received can authorize that message. When the process exits, permissions that have not been used are void.
+
+## Error code reference
+
+The error codes used by the capabilities in the [overview](#overview-of-capabilities) are as follows. For the complete error code table, see [Protocol](/docs/code-plugins/protocol.md).
+
+| Error code | Meaning in these capabilities |
+| ------ | ------------ |
+| `-32001` | The language server's result exceeds 4 MiB |
+| `-32002` | The document is closed, not tracked, or `revision` is not the current revision |
+| `-32004` | `workspace/executeCommand` has no user action permission |
+| `-32005` | The limit for requests of the same kind has been reached, or too many responses are waiting to be sent |
+| `-32006` | The location of `winc/run` is unreachable, or the workspace or connection changed |
+| `-32007` | The program cannot be started, or the language server timed out or is unavailable |
+| `-32008` | `winc/showPick` or `winc/showInput` has no user action permission, or Winc is showing another list or dialog, or the plugin already has one waiting |
+| `-32010` | `winc/run` lacks permission |
+| `-32602` | The parameters are invalid |
+| `-32800` | The request was canceled |
+
+## Limits
+
+The following table summarizes the limit names of the capabilities in the [overview](#overview-of-capabilities) and their current values, consistent with the fields in `capabilities.limits`.
+
+| Limit name | Value | Meaning |
+| ------ | ---- | ---- |
+| `completionItems` | 500 | The number of candidates taken from one response |
+| `completionTransformItems` | 2000 | The number of server candidates sent to the plugin in transform mode |
+| `completionReplyBytes` | 262144 | The byte count of the response body |
+| `completionItemEdits` | 16 | The number of `additionalEdits` items of one candidate |
+| `completionMs` | 1000 | The time limit for answering a completion request, in milliseconds |
+| `completionTransformMs` | 300 | The time limit in transform mode, in milliseconds |
+| `completionTriggerCharacters` | 16 | The number of items in `triggerCharacters` |
+| `colors` | 100000 | The number of spans in one `winc/setColors` |
+| `colorKinds` | 64 | The number of kinds in one `winc/setColors` |
+| `storedColors` | 500000 | The number of spans a plugin stores for one document |
+| `revisions` | 64 | The number of recent revisions that can be referenced |
+| `decorationBytes` | 67108864 | The bytes shared by colors and line marks in a window |
+| `marks` | 10000 | The number of marks in one mark message |
+| `fileMarks` | 100000 | The number of file marks a plugin keeps |
+| `markPathBytes` | 4096 | The byte count of a file mark path |
+| `markDepth` | 128 | The number of segments of a file mark path |
+| `markPrefixes` | 200000 | The number of nodes in the file mark path tree |
+| `markStorageBytes` | 16777216 | The total bytes of names in the file mark path tree |
+| `statusItems` | 4 | The number of status bar items of a plugin |
+| `statusId` | 64 | The number of characters of a status bar item identifier |
+| `statusText` | 48 | The number of characters of status bar item text |
+| `statusTooltip` | 500 | The number of characters of a status bar item tooltip |
+| `lspRequests` | 8 | The number of `winc/lspRequest` requests in progress at the same time |
+| `lspRequestMs` | 30000 | The time limit of `winc/lspRequest`, in milliseconds |
+| `lspResultBytes` | 4194304 | The byte count of a `winc/lspRequest` result |
+| `argv` | 1024 | The number of arguments of `winc/run` |
+| `stdin` | 524288 | The byte count of standard input of `winc/run` |
+| `output` | 4194304 | The bytes kept for each output stream of `winc/run` |
+| `runSeconds` | 600 | The upper bound of the time limit of `winc/run`, in seconds |
+| `defaultRunSeconds` | 60 | The default time limit of `winc/run`, in seconds |
+| `runJobs` | 8 | The number of `winc/run` requests in progress at the same time |
+| `pickItems` | 1000 | The number of options of `winc/showPick` |
+| `promptTitle` | 100 | The number of characters of a title |
+| `promptLabel` | 200 | The number of characters of an option name, description and hint |
+| `prompts` | 1 | The number of picks or inputs waiting for the user at the same time |
+| `interactionSeconds` | 5 | The time window of the user action permission, in seconds |
+| `editSeconds` | 30 | The time window of the permission to change documents, in seconds |
+| `image` | 3000000 | The decoded byte count of one bitmap |
+| `svg` | 2097152 | The byte count of one SVG |
+| `images` | 67108864 | The bytes shared by a process's image library and embedded images |
+| `imageEntries` | 4096 | The number of entries in the image library |
+| `imageKey` | 128 | The number of characters of an image key |
