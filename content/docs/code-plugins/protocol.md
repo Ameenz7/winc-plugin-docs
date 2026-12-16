@@ -206,7 +206,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | -32005  | 同类请求过多或空间不足                     | `winc/run`、`winc/readFile`、`winc/writeFile` 各自同时进行的请求已有 8 个。`winc/showDiff` 已有 8 个。`winc/lspRequest` 已有 8 个。待写出的应答占满了预留空间。编辑权限下尚未保留或撤销的基线达到 1024 个文件或 128 MiB |
 | -32006  | 位置不可达，或工作区、连接已更改           | 文件位置既不在本机也不在窗口文件夹所在的已连接主机上。窗口文件夹变化、SSH 连接断开或被替换后，仍在等待的请求以它结束，错误说明为「工作区或 SSH 连接已更改，请求已取消。」 |
 | -32007  | 执行、传输或比较失败                       | 程序无法启动，文件无法读写，连接中断，`winc/lspRequest` 超时或语言服务器已停止，已关闭或被替换的 `winc/showDiff`，编辑权限下保存失败。SSH 写入在 -32006 或 -32007 之后结果仍可能未知 |
-| -32008  | 提示正忙                                   | `winc/showPick`、`winc/showInput`：插件已有一个选择或输入在等待用户，Winc 正在显示别的列表或对话框，或没有可用的用户操作                                              |
+| -32008  | 提示正忙                                   | `winc/showPick`、`winc/showInput`、`winc/chooseFile`：插件已有一个选择或输入在等待用户，Winc 正在显示别的列表或对话框，或没有可用的用户操作                                              |
 | -32009  | 没有可用的用户操作                         | `winc/showDiff` 要打开新标签或改变文件关联，而用户操作插件之后已超过 5 秒或这次机会已用过                                                                           |
 | -32010  | 没有权限                                   | 缺少已批准的进程、文件或编辑权限，路径超出权限范围，`saveToken` 过期或不符，`winc/focus`、`winc/reveal` 的页面被遮挡、没有键盘焦点或不再是交互目标，`winc/showDiff` 无法确认文件来源 |
 | -32011  | 冲突                                       | `winc/writeFile` 与文件页面的状态冲突，页面保持未保存。`winc/focus`、`winc/reveal` 在输入法组字期间                                                                 |
@@ -240,7 +240,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 { "jsonrpc": "2.0", "method": "$/cancelRequest", "params": { "id": 12 } }
 ```
 
-可以取消的请求是 `winc/run`、`winc/readFile`、`winc/showDiff`、`winc/showPick`、`winc/showInput` 和 `winc/lspRequest`。`winc/showPick` 和 `winc/showInput` 被取消时，Winc 关闭列表或对话框。被取消的请求收到错误应答，错误码为 -32800，说明为「请求已取消」（随界面语言变化）。
+可以取消的请求是 `winc/run`、`winc/readFile`、`winc/showDiff`、`winc/showPick`、`winc/showInput`、`winc/chooseFile` 和 `winc/lspRequest`。`winc/showPick`、`winc/showInput` 和 `winc/chooseFile` 被取消时，Winc 关闭列表或对话框。被取消的请求收到错误应答，错误码为 -32800，说明为「请求已取消」（随界面语言变化）。
 
 取消只是建议性的。请求已经完成，或者标识未知，取消没有任何作用，应答照常到达。取消不会撤销已经发生的副作用，例如已经开始的写入。`id` 的类型、范围或长度无效时，这条通知计为无效消息。停止插件进程会取消它的全部请求。
 
@@ -265,7 +265,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 - `winc/writeFile` 的普通写入，在同一个窗口内对同一路径按收到的顺序发布。编辑权限下的写入按收到的顺序一条接一条运行。
 - `winc/run`、`winc/readFile`、`winc/writeFile`（不经过编辑权限的磁盘写入）在后台线程执行，它们的应答可能晚于之后发出的其他消息的应答。需要顺序时等待应答再发下一条。
 - 分块读写时，等每一块的应答之后再发下一块。一个进程同时只能有一个分块读和一个分块写在进行（`transfersPerDirection`）。
-- 几条消息只在用户刚刚操作过插件时才被接受：`winc/openUrl`、`winc/openFile`、`winc/showPick`、`winc/showInput` 和需要新开标签的 `winc/showDiff` 要求操作发生在 5 秒之内，`winc/applyEdit` 为 30 秒之内。每次操作只能用一次。Winc 只认在收到这条消息之前记录的操作，已排队的消息也是如此。
+- 几条消息只在用户刚刚操作过插件时才被接受：`winc/openUrl`、`winc/openFile`、`winc/showPick`、`winc/showInput`、`winc/chooseFile` 和需要新开标签的 `winc/showDiff` 要求操作发生在 5 秒之内，`winc/applyEdit` 为 30 秒之内。每次操作只能用一次。Winc 只认在收到这条消息之前记录的操作，已排队的消息也是如此。
 
 ### 队列与背压
 
@@ -479,6 +479,8 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | `winc/input`               | 输入框的文字变化                                                    | [14.6 页面](/docs/code-plugins/pages.md)                   |
 | `winc/change`              | 复选框、选择、滑块、播放控件、标签组的值变化                        | [14.6 页面](/docs/code-plugins/pages.md)                   |
 | `winc/submit`              | 在输入框中提交                                                      | [14.6 页面](/docs/code-plugins/pages.md)                   |
+| `winc/paste`               | 向 `images` 为 `true` 的输入框粘贴了图片                            | [14.6 页面](/docs/code-plugins/pages.md)                   |
+| `winc/drop`                | 把文件放到了输入框或容器上                                          | [14.6 页面](/docs/code-plugins/pages.md)                   |
 | `winc/key`                 | 输入框声明的按键被按下                                              | [14.6 页面](/docs/code-plugins/pages.md)                   |
 | `winc/documentOpened`      | 插件跟踪的文本文档打开                                              | [14.8 文档与文件](/docs/code-plugins/files.md)             |
 | `winc/documentChanged`     | 跟踪的文档的增量或整份文本                                          | [14.8 文档与文件](/docs/code-plugins/files.md)             |
@@ -546,6 +548,7 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | `winc/run`            | 不经 shell 运行程序                                     | [14.11 其他能力](/docs/code-plugins/capabilities.md)         |
 | `winc/showPick`       | 显示一个可筛选的选择列表                                | [14.11 其他能力](/docs/code-plugins/capabilities.md)         |
 | `winc/showInput`      | 显示一个单行输入对话框                                  | [14.11 其他能力](/docs/code-plugins/capabilities.md)         |
+| `winc/chooseFile`     | 打开系统的选择文件对话框，并授权读取选中的文件          | [14.11 其他能力](/docs/code-plugins/capabilities.md)         |
 | `winc/lspServers`     | 列出为跟踪的文档运行的语言服务器                        | [14.11 其他能力](/docs/code-plugins/capabilities.md)         |
 | `winc/lspRequest`     | 向其中一个语言服务器发送请求                            | [14.11 其他能力](/docs/code-plugins/capabilities.md)         |
 

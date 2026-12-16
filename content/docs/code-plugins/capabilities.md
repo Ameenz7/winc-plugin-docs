@@ -19,7 +19,7 @@ weight: 110
 | 状态栏文字 | `winc/setStatus`，`winc/statusClicked` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无 |
 | 语言服务器 | `winc/lspServers`，`winc/lspRequest` | 插件发给 Winc，请求 | 跟踪该文档 |
 | 运行程序 | `winc/run` | 插件发给 Winc，请求 | `process` 权限覆盖所运行的程序 |
-| 选择与输入 | `winc/showPick`，`winc/showInput` | 插件发给 Winc，请求 | 最近 5 秒内有一次用户操作 |
+| 选择与输入 | `winc/showPick`，`winc/showInput`，`winc/chooseFile` | 插件发给 Winc，请求 | 最近 5 秒内有一次用户操作 |
 | 图片 | `winc/putImage` | 插件发给 Winc，通知 | 无 |
 | 动作 | `winc/action` | Winc 发给插件，通知 | 清单中的 `main:` 目标 |
 
@@ -487,11 +487,11 @@ Winc → 插件  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n
 
 ## 选择与输入
 
-两个请求都请用户当场回答，等用户回答后才应答。
+三个请求都请用户当场回答，等用户回答后才应答。
 
 ### 用户操作
 
-`winc/showPick` 与 `winc/showInput` 各消耗一次用户操作：请求到达前 5 秒内（限额名 `interactionSeconds`）用户点击过插件的页面、运行过它的动作、打开过它的页面、点击过它的状态栏项，
+`winc/showPick`、`winc/showInput` 与 `winc/chooseFile` 各消耗一次用户操作：请求到达前 5 秒内（限额名 `interactionSeconds`）用户点击过插件的页面、运行过它的动作、打开过它的页面、点击过它的状态栏项，
 或在 Winc 的列表或输入框中确认过。一次操作只能用一次。没有这样的操作，或 Winc 正在显示别的输入框、列表、提示框或文件名输入时，请求返回 `-32008`，不会抢走焦点。
 没有用户操作时的说明为「winc/showPick 只在点击插件、运行动作或打开其页面之后的 5 秒内有效，且只能用一次」（方法名按实际请求），
 Winc 正在显示别的内容时的说明为「Winc 正在显示别的列表或对话框」。
@@ -535,9 +535,29 @@ Winc 正在显示别的内容时的说明为「Winc 正在显示别的列表或�
 
 应答为 `{value}`，`value` 是提交的文字。用户取消时为 `{value: null}`。
 
+### `winc/chooseFile`
+
+打开系统的选择文件对话框，让用户选择已有的文件。输入框有焦点时不妨碍这个请求。
+
+| 参数 | 类型 | 必需 | 说明 |
+| ---- | ---- | ---- | ---- |
+| `title` | 字符串 | 否 | 对话框标题，至多 100 个字符 |
+| `extensions` | 字符串数组 | 否 | 限制可选的文件，至多 16 项（限额名 `chooseExtensions`），每项是不带点的扩展名，1 至 16 个字母、数字、`_`、`+` 或 `-`，比较时按小写处理 |
+| `multiple` | 布尔 | 否 | 为 `true` 时可以选多个文件。默认为 `false` |
+
+应答为 `{paths}`，`paths` 是按选择顺序排列的绝对路径。用户取消，或 Winc 无法显示对话框时为 `{paths: []}`，无法显示时另有提示。不能选择目录。参数有误时返回 `-32602`。
+
+选中的文件至多 32 个（限额名 `dropFiles`），只保留本机的普通文件。它们由用户授权，插件可以用 `winc/readFile` 读取恰好这些路径，不需要 `file` 权限，授权的范围和期限见 [14.8 文档与文件](/docs/code-plugins/files.md)。
+完成选择算作使用了插件。进程停止时，对话框的结果被丢弃。
+
+```text
+插件 → Winc  {"jsonrpc":"2.0","id":12,"method":"winc/chooseFile","params":{"title":"选择图片","extensions":["png","jpg"],"multiple":true}}
+Winc → 插件  {"jsonrpc":"2.0","id":12,"result":{"paths":["/Users/me/Pictures/a.png"]}}
+```
+
 ### 取消与停止
 
-插件用 `$/cancelRequest {id}` 取消这两个请求时，列表或对话框随之关闭，请求得到 `-32800`。进程停止时，列表或对话框关闭，不再应答。
+插件用 `$/cancelRequest {id}` 取消这些请求时，列表或对话框随之关闭，请求得到 `-32800`。进程停止时，列表或对话框关闭，不再应答。
 
 摘自官方插件 ipynb，让用户选择笔记本的内核：
 
