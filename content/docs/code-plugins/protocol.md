@@ -5,7 +5,7 @@ weight: 50
 
 插件进程与 Winc 之间使用 JSON-RPC 2.0 通信。消息经标准输入和标准输出传递，每条消息带 `Content-Length` 报头，帧格式与语言服务器协议（LSP）相同。本页说明传输与帧格式、请求标识、初始化与退出、错误码、取消、顺序与排队，以及不属于其他页面的几条消息，末尾给出两个方向上全部消息的索引和一个完整的会话示例。各消息的参数和应答由索引中所列的页面说明。
 
-本页的数值对应 `capabilities.revision` 为 33 的 Winc。限额的完整清单见 [14.5.1 协议限额](/docs/code-plugins/protocol-reference.md)。进程何时启动、何时退出、崩溃后如何处理见 [14.4 进程的生命周期](/docs/code-plugins/lifecycle.md)。每个窗口对每个插件至多运行一个插件进程，进程在第一次需要时启动，空闲五分钟后被请求退出。
+本页的数值对应 `capabilities.revision` 为 37 的 Winc。限额的完整清单见 [14.5.1 协议限额](/docs/code-plugins/protocol-reference.md)。进程何时启动、何时退出、崩溃后如何处理见 [14.4 进程的生命周期](/docs/code-plugins/lifecycle.md)。每个窗口对每个插件至多运行一个插件进程，进程在第一次需要时启动，空闲五分钟后被请求退出。
 
 ## 传输
 
@@ -138,14 +138,14 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 
 | 键                | 类型     | 说明                                                                                                     |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `revision`        | 数字     | 能力修订号，目前为 33，每次协议内新增功能时增加                                                          |
+| `revision`        | 数字     | 能力修订号，目前为 37，每次协议内新增功能时增加，历史见下文「能力修订」                                                          |
 | `nodes`           | 字符串数组 | 页面节点的类型：`documentView`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs` |
 | `nodeProperties`  | 对象     | 键为节点类型，值为该类型接受的字段名数组，字段含义见 [14.7 页面节点](/docs/code-plugins/nodes.md)       |
 | `inputKeys`       | 字符串数组 | 输入框的 `keys` 可以声明的按键名：`up`、`down`、`tab`、`shift+tab`、`enter`、`escape`                 |
 | `changeProperties`| 对象     | 键为控件类型，值为 `winc/change` 的 `property` 可取的值：`checkbox`、`select`、`slider` 为 `value`，`play` 为 `value`、`playing`、`repeat`，`tabs` 为 `selected` |
 | `notifications`   | 字符串数组 | 插件进程可以发给 Winc 的通知，共 14 个                                                                 |
-| `requests`        | 字符串数组 | 插件进程可以发给 Winc 并得到应答的请求，共 16 个                                                       |
-| `events`          | 字符串数组 | Winc 发给插件进程的通知，共 26 个，含 `$/cancelRequest`                                                |
+| `requests`        | 字符串数组 | 插件进程可以发给 Winc 并得到应答的请求，共 17 个                                                       |
+| `events`          | 字符串数组 | Winc 发给插件进程的通知，共 29 个，含 `$/cancelRequest`                                                |
 | `hostRequests`    | 字符串数组 | Winc 发给插件进程的请求：`winc/save`、`winc/revert`、`winc/viewLayout`、`winc/viewTile`、`winc/viewLayer`、`winc/viewEdit`、`winc/viewMap`、`winc/completion` |
 | `largeMessages`   | 字符串数组 | 正文上限为 `limits.message` 的方法：`winc/render`、`winc/update`、`winc/putImage`                      |
 | `fields`          | 对象     | 键为方法名，值为这个方法支持的可选字段名数组，带点的名称表示嵌套字段，例如 `context.path`、`items.label` |
@@ -153,6 +153,23 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | `builtinIcons`    | 字符串数组 | 内置图标的名称，不含 `winc:` 前缀                                                                      |
 | `documentView`    | 对象     | 文档视图的能力：`version`、`placements`、`formats`、`features`、`limits`，见 [14.10 文档视图与预览](/docs/code-plugins/document-views.md) |
 | `fileMarkRemoval` | 布尔值   | 为 `true` 时，`winc/setFileMarks` 的某一项把 `kind` 写成 `null` 可以只移除这个文件的标记                |
+
+### 能力修订
+
+`capabilities.revision` 随协议内新增的功能增加，旧版 Winc 没有较新的功能。插件应按名称检测所需的字段和方法，不应只比较修订号。近期的修订如下，文档视图相关的早期修订见 [14.10 文档视图与预览](/docs/code-plugins/document-views.md)：
+
+| 修订 | 加入的内容                                                                                                           |
+| ---- | -------------------------------------------------------------------------------------------------------------------- |
+| 28   | `edit` 权限，`winc/readFile` 的 `unsaved` 选项，以及 `winc/writeFile`、`winc/getBaseline`、`winc/listChanges`、`winc/keepChanges`、`winc/rejectChanges` 在 `edit` 权限下的行为 |
+| 29   | `box` 的 `grow` 和 `align`                                                                                           |
+| 30   | `input` 的 `submit`                                                                                                  |
+| 31   | `select` 的 `compact` 和 `icon`                                                                                      |
+| 32   | `select` 的 `opens`                                                                                                  |
+| 33   | `box` 的 `backdrop`                                                                                                  |
+| 34   | 滚动容器的滚动条画在右边缘之上，不再预留滚动条的宽度，竖排容器的子节点共用同样的左右边缘                              |
+| 35   | `box` 的 `click` 和非卡片容器的 `selected`                                                                           |
+| 36   | `input` 的 `keys`、`winc/key` 事件，以及对有焦点的输入框的 `winc/update` 在输入法组字期间也会应用                    |
+| 37   | `input` 的 `images`、`box` 的 `drop`、`winc/paste` 和 `winc/drop` 事件、`winc/chooseFile` 请求，以及对放下和选中的文件的读取授权 |
 
 `fields` 用来检测可选字段。例如 `fields["winc/click"]` 目前是 `["tab", "id", "url", "version", "view", "snapshot", "position"]`，旧版本的 Winc 没有其中的某些名称，插件就不应依赖它们。
 
