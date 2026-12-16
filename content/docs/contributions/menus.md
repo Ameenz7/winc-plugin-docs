@@ -56,7 +56,7 @@ weight: 110
 - 命令引用的每个 Git 变量在该菜单中都有值时，菜单项才显示。例如引用 `${git:branch}` 的命令只出现在
   `"branch"` 菜单中。
 - 代码片段不能用于 Git 菜单。目标是代码插件的 `main:` 动作时，对象的信息随 `winc/action` 交给插件进程，见
-  [代码插件的其他能力](/docs/code-plugins/capabilities.md#git-菜单)。
+  [代码插件的动作](/docs/code-plugins/actions.md#git-菜单)。
 
 下面的插件在提交的右键菜单中加入「在浏览器中查看」，用 GitHub CLI 打开所点击的提交。
 

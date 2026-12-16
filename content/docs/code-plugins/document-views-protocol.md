@@ -1,6 +1,6 @@
 ---
 title: "文档视图的消息"
-weight: 140
+weight: 190
 ---
 
 本页逐条说明文档视图使用的消息，包括布局、图块、文字层、批注、暂存保存、源位置映射、释放与取消。节点、协商、调度和预览页面见[文档视图与预览](/docs/code-plugins/document-views.md)。
@@ -441,7 +441,7 @@ Winc 把绘制的笔压舍入到十分位，最小为 0.1。发给插件的采�
 
 ### 修改状态
 
-每个 `winc/viewEdit` 应答之后，插件发出 `winc/setDirty`，其中的 `version` 与应答相同，`dirty` 取应答中的 `dirty`。Winc 把这个报告排在前面已经收到的编辑应答之后处理，即使应答仍在解码中。`winc/setDirty` 的完整字段见[文档与文件](/docs/code-plugins/files.md)。
+每个 `winc/viewEdit` 应答之后，插件发出 `winc/setDirty`，其中的 `version` 与应答相同，`dirty` 取应答中的 `dirty`。Winc 把这个报告排在前面已经收到的编辑应答之后处理，即使应答仍在解码中。`winc/setDirty` 的完整字段见[文件页面](/docs/code-plugins/file-pages.md)。
 
 下列任一项成立时，页面处于修改状态。有尚未确认的批注操作，历史相对于最近保存的版本有修改，或页面的输入框有未提交的修改。它们各自独立，互不覆盖。
 
@@ -482,7 +482,7 @@ Winc 把绘制的笔压舍入到十分位，最小为 0.1。发给插件的采�
 
 ## 暂存保存
 
-大文件和 SSH 文件不适合在插件与 Winc 之间用 JSON 传输。暂存保存让 Winc 提供本机的临时文件，输入时给插件一份只读快照，保存时给插件一个空的输出文件。插件只读写这些文件，由 Winc 校验并原子地发布到目标位置，包括通过 SSH 上传。使用暂存保存的页面不需要 `file` 权限，也不使用 `winc/writeFile`。普通文件页面的保存流程见[文档与文件](/docs/code-plugins/files.md)。
+大文件和 SSH 文件不适合在插件与 Winc 之间用 JSON 传输。暂存保存让 Winc 提供本机的临时文件，输入时给插件一份只读快照，保存时给插件一个空的输出文件。插件只读写这些文件，由 Winc 校验并原子地发布到目标位置，包括通过 SSH 上传。使用暂存保存的页面不需要 `file` 权限，也不使用 `winc/writeFile`。普通文件页面的保存流程见[文件页面](/docs/code-plugins/file-pages.md)。
 
 ### 暂存读取
 
@@ -581,7 +581,7 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 -> winc/releaseView {"view":9,"snapshot":23}
 ```
 
-关闭标签并选择不保存时，带有可编辑文档视图的页面不会收到 `winc/revert`，Winc 直接丢弃修改，所以修改状态只在用户选择「恢复为磁盘上的文件」时清除。没有文档视图的文件页面丢弃修改时，`winc/revert` 的参数为 `page`、`tab`、`path`、`remote`、`version`，见[文档与文件](/docs/code-plugins/files.md)。
+关闭标签并选择不保存时，带有可编辑文档视图的页面不会收到 `winc/revert`，Winc 直接丢弃修改，所以修改状态只在用户选择「恢复为磁盘上的文件」时清除。没有文档视图的文件页面丢弃修改时，`winc/revert` 的参数为 `page`、`tab`、`path`、`remote`、`version`，见[文件页面](/docs/code-plugins/file-pages.md)。
 
 ## winc/viewMap
 

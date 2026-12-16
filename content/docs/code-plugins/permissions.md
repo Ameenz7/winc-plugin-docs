@@ -116,10 +116,10 @@ weight: 40
 - **大小。** 内联读写和差异比较只接受不超过 16 MiB 的普通文件，更大的文件返回错误码 `-32001`。
 - **页面自己的文件。** 文件页面读取自己所显示的文件，以及带有 Winc 在保存时发出的有效 `saveToken` 的写入，由页面授权，
   不需要文件权限，所以 image-annotator 这样的插件可以不声明 `file`。其他路径和不带 `saveToken` 的写入仍须有文件权限。
-  保存的流程见[文档与文件](/docs/code-plugins/files.md)。
+  保存的流程见[文件页面](/docs/code-plugins/file-pages.md)。
 - **用户交给插件的文件。** 用户放到页面输入框或容器上的文件和 `winc/chooseFile` 中选中的文件，插件可以用 `winc/readFile` 读取恰好这些路径，
   不需要文件权限，也不受范围限制。授权不覆盖写入、目录和同一目录下的其他文件，随进程结束而失效，每个进程最多保留 256 个路径，
-  见[文档与文件](/docs/code-plugins/files.md)。
+  见[读写文件](/docs/code-plugins/files.md)。
 - **.git 目录。** 经编辑器修改文件时，`.git` 目录内的文件不能被修改，见
   [编辑权限与差异](/docs/code-plugins/edit-permission.md)。
 

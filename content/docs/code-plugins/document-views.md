@@ -1,6 +1,6 @@
 ---
 title: "文档视图与预览"
-weight: 130
+weight: 180
 ---
 
 文档视图让代码插件把一份文档显示成一列页面，例如 PDF、图片或排版后的文档。插件不向界面直接绘制像素，而是在 `winc/render` 中放置一个 `documentView` 节点。Winc 负责排版页面、滚动、缩放、选择文字、查找和缓存，只在需要时向插件请求当前可见部分的图块、文字层和批注层。
@@ -28,7 +28,7 @@ weight: 130
 | 预览一份源文档 | 预览页面，清单中 `where` 为 `"preview"` | `document` | 官方插件 typst |
 | 显示插件自己生成的内容 | 标签页页面、侧栏页面或面板页面，没有文件 | `generated` | 无 |
 
-文件页面的保存方式见[文档与文件](/docs/code-plugins/files.md)，页面和节点的通用规则见[页面](/docs/code-plugins/pages.md) 和[页面节点](/docs/code-plugins/nodes.md)。
+文件页面的保存方式见[文件页面](/docs/code-plugins/file-pages.md)，页面和节点的通用规则见[页面](/docs/code-plugins/pages.md) 和[页面节点](/docs/code-plugins/nodes.md)。
 
 ### 标识
 
@@ -314,7 +314,7 @@ Winc 只为可见的内容发出请求，并且在内容不再需要时取消请
 }
 ```
 
-`position` 是点击点所在的页号（从 0 开始）和页内坐标，单位是页面单位。这条通知的其余字段见[页面](/docs/code-plugins/pages.md)。页内链接和 `winc/viewMap` 的锚点也使用同样的 `position` 形式，Winc 在收到的消息中也接受把 `index`、`x`、`y` 直接放在外层。
+`position` 是点击点所在的页号（从 0 开始）和页内坐标，单位是页面单位。这条通知的其余字段见[页面事件与焦点](/docs/code-plugins/events.md)。页内链接和 `winc/viewMap` 的锚点也使用同样的 `position` 形式，Winc 在收到的消息中也接受把 `index`、`x`、`y` 直接放在外层。
 
 批注的指针操作见[文档视图的消息](/docs/code-plugins/document-views-protocol.md)。
 
@@ -368,7 +368,7 @@ Winc 只为可见的内容发出请求，并且在内容不再需要时取消请
 | `path` | 字符串或 `null` | 源文件的本机路径。未命名文档为 `null` |
 | `remote` | 对象或 `null` | SSH 文件为 `{host, path}`，此时 `path` 为 `null`。未命名文档为 `null` |
 
-预览不读取磁盘。Winc 为这个插件和源文档开一个文档订阅，把源文档的内容以 `winc/documentOpened` 和 `winc/documentChanged` 发给插件，规则与清单的 `main.documents` 订阅相同，两者同时存在时共用一个订阅，`main.documents` 本身可以省略。普通的文件权限、16 MiB 的文本限制和文档事件仍然适用，大文件不会被预览。事件的字段见[文档与文件](/docs/code-plugins/files.md)。
+预览不读取磁盘。Winc 为这个插件和源文档开一个文档订阅，把源文档的内容以 `winc/documentOpened` 和 `winc/documentChanged` 发给插件，规则与清单的 `main.documents` 订阅相同，两者同时存在时共用一个订阅，`main.documents` 本身可以省略。普通的文件权限、16 MiB 的文本限制和文档事件仍然适用，大文件不会被预览。事件的字段见[文本文档](/docs/code-plugins/documents.md)。
 
 源文档的某个版本入队之后，Winc 才对这个版本发出排版请求，请求中的输入为文档输入。
 

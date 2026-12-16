@@ -1,6 +1,6 @@
 ---
 title: "开发与排错"
-weight: 170
+weight: 250
 ---
 
 本页说明开发代码插件时的工作流程、在 Winc 之外测试插件进程的办法，以及常见问题的原因与处理。各条目中的消息文字来自 Winc 的简体中文界面，
@@ -96,7 +96,7 @@ Windows 上常需要同时覆盖带 `.exe` 的路径。见[代码插件的权限
 ### 页面一直显示「正在启动」
 
 进程已经启动，但没有对这个页面发出 `winc/render`。依次检查进程是否在 `winc/pageOpened` 之后渲染、渲染是否带了正确的 `tab`、通知处理是否因为在等待一个
-没有到达的应答而被阻塞，以及输出记录中有没有「已忽略一条消息：…」。多标签页面省略 `tab` 会作用于该页面的所有标签，见[页面](/docs/code-plugins/pages.md)。
+没有到达的应答而被阻塞，以及输出记录中有没有「已忽略一条消息：…」。多标签页面省略 `tab` 会作用于该页面的所有标签，见[渲染与局部更新](/docs/code-plugins/rendering.md#渲染模型)。
 
 ### 页面显示进程已停止
 
@@ -126,7 +126,7 @@ Windows 上常需要同时覆盖带 `.exe` 的路径。见[代码插件的权限
 ### 重新渲染后选择框、勾选框、滑块的值回到了初始值
 
 整页的 `winc/render` 会把这些控件恢复为渲染中给出的值，而输入框和可编辑的代码框按 `id` 保留用户已输入的文字，渲染中的 `value` 只是初始值。进程应把用户的选择记在自己的状态里，
-每次渲染都带上。只想改一个节点时用 `winc/update`。见[本地状态](/docs/code-plugins/pages.md#本地状态)。
+每次渲染都带上。只想改一个节点时用 `winc/update`。见[本地状态](/docs/code-plugins/rendering.md#本地状态)。
 
 ### 请求返回了错误码
 
@@ -161,7 +161,7 @@ Windows 上常需要同时覆盖带 `.exe` 的路径。见[代码插件的权限
 ### 保存文件页面时提示「文件页面未能确认当前修改，标签已保留」
 
 进程没有在期限内确认保存，或确认的版本与当前版本不符。文件页面须先用带 `tab` 的 `winc/readFile` 读取自己的文件，Winc 才知道磁盘版本，保存用 `winc/save` 给出的 `saveToken`
-写入，写完后用 `winc/setDirty` 回报新版本。详细流程见[文档与文件](/docs/code-plugins/files.md) 和[文档视图与预览](/docs/code-plugins/document-views.md)。
+写入，写完后用 `winc/setDirty` 回报新版本。详细流程见[文件页面](/docs/code-plugins/file-pages.md) 和[文档视图与预览](/docs/code-plugins/document-views.md)。
 
 ### 进程修改了权限设置之后表现变了
 

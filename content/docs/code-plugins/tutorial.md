@@ -301,13 +301,13 @@ fn main() {
   收到 Winc 发来的通知，`request` 收到 Winc 发来的请求。本插件没有 Winc 会发来的请求，一律回答「方法不存在」（`-32601`）。
 - `winc/initialize` 的 `workspace` 是窗口打开的文件夹 `{path, remote}`，没有打开文件夹时为 `null`。文件夹变化时 Winc 发出
   `winc/workspaceChanged`，参数就是新的工作区，也可能是 `null`。远端项目的 `remote` 不为空，本插件只处理本机文件夹，
-  见[文档与文件](/docs/code-plugins/files.md)。
+  见[读写文件](/docs/code-plugins/files.md)。
 - `winc/pageOpened` 带有标签编号 `tab`。同一个页面可以有多个标签，所以每次 `winc/render` 和 `winc/update` 都带上 `tab`，见
-  [页面](/docs/code-plugins/pages.md)。
+  [渲染与局部更新](/docs/code-plugins/rendering.md)。
 - `host.request` 发出请求并等待应答，读取线程在另一个线程上接收应答，所以在通知处理函数里等待是安全的，等待期间到达的通知排队。
   `winc/readFile` 在文件不存在时返回错误，这里把错误当作「还没有记录」，选择框保持第一项。
 - 选择框改变时 Winc 发出 `winc/change`，`property` 为 `value`，`value` 是选项的序号。整页重新渲染会把选择框恢复为渲染中给出的
-  `value`，所以进程把当前序号记在自己的状态里，每次渲染都带上它，见[页面](/docs/code-plugins/pages.md)。
+  `value`，所以进程把当前序号记在自己的状态里，每次渲染都带上它，见[渲染与局部更新](/docs/code-plugins/rendering.md)。
 - 点击「保存」时只更新 `status` 节点，用 `winc/update` 按 `id` 替换，不重发整个页面。不带 `edit` 权限、只带 `text` 的
   `winc/writeFile` 直接写磁盘，应答 `{"written": true}`，见[编辑权限与差异](/docs/code-plugins/edit-permission.md) 对另一种行为的说明。
 
@@ -496,8 +496,8 @@ while True:
 ## 下一步
 
 - 想让页面成为某类文件的打开方式，在页面声明中加 `opens`，见[页面](/docs/code-plugins/pages.md)。这时每个文件有自己的标签，
-  进程用 `tab` 读取这个文件，见[文档与文件](/docs/code-plugins/files.md)。
-- 想读写编辑器里的文本，或让用户审阅修改，见[文档与文件](/docs/code-plugins/files.md) 与[编辑权限与差异](/docs/code-plugins/edit-permission.md)。
+  进程用 `tab` 读取这个文件，见[文件页面](/docs/code-plugins/file-pages.md#读取自己的文件)。
+- 想读写编辑器里的文本，或让用户审阅修改，见[文本文档](/docs/code-plugins/documents.md) 与[编辑权限与差异](/docs/code-plugins/edit-permission.md)。
 - 想使用更多的节点，见[页面节点](/docs/code-plugins/nodes.md)。
 - 发布时把程序编译到各个系统，在清单的 `main.binaries` 中写下载地址、SHA-256 和大小，`main.command` 指向 `${plugin:dir}/.winc-bin/` 中的程序，
   见[本地化、图标与打包](/docs/code-plugins/packaging.md)。

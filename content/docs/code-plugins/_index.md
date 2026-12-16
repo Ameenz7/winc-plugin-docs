@@ -29,19 +29,32 @@ Winc 按进程发来的节点树绘制。代码插件同样可以使用[用法](
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [页面](/docs/code-plugins/pages.md) | 页面的位置、渲染与局部更新、事件、焦点和保留 |
+| [页面](/docs/code-plugins/pages.md) | 页面的声明、放置方式、标签编号、生命周期通知和保留 |
+| [渲染与局部更新](/docs/code-plugins/rendering.md) | `winc/render` 与 `winc/update`、节点标识、本地状态和页面的限额 |
+| [页面事件与焦点](/docs/code-plugins/events.md) | 点击、输入、按键等事件通知，键盘导航，`winc/focus` 与 `winc/reveal` |
 | [页面节点](/docs/code-plugins/nodes.md) | 通用规则、图标、布局节点 |
-| [内容与控件节点](/docs/code-plugins/nodes-content.md) | 文字、代码、表格、图片、按钮、输入和选择等节点 |
+| [内容节点](/docs/code-plugins/nodes-content.md) | 文字、代码、列表、Markdown、公式、表格、图片、矢量图和动画 |
+| [控件节点](/docs/code-plugins/nodes-controls.md) | 按钮、输入框、复选框、选择框、滑块和播放控件，组合示例 |
 
-## 文档、文件与其他能力
+## 文档与文件
 
 | 页面 | 内容 |
 | ---- | ---- |
-| [文档与文件](/docs/code-plugins/files.md) | 读写文件、编辑器文档、文档事件和文件页面的保存 |
+| [读写文件](/docs/code-plugins/files.md) | 文件位置、文件权限、`winc/readFile` 与 `winc/writeFile`，文件类消息的错误码和限制 |
+| [文本文档](/docs/code-plugins/documents.md) | 读取和修改编辑器中的文档、跟踪文档的变化、打开文件 |
+| [文件页面](/docs/code-plugins/file-pages.md) | 可以编辑文件的页面，修改状态、保存、放弃和恢复 |
 | [编辑权限与差异](/docs/code-plugins/edit-permission.md) | `edit` 权限、基线、保留与撤销、差异视图 |
 | [文档视图与预览](/docs/code-plugins/document-views.md) | 文档视图、批注、暂存保存和预览页面 |
 | [文档视图的消息](/docs/code-plugins/document-views-protocol.md) | 文档视图各条消息的字段 |
-| [其他能力](/docs/code-plugins/capabilities.md) | 补全、颜色、标记、状态栏、语言服务器、运行程序、提示、图片、Git 菜单 |
+
+## 其他能力
+
+| 页面 | 内容 |
+| ---- | ---- |
+| [补全](/docs/code-plugins/completion.md) | 向补全列表加入候选，筛选和重排语言服务器的候选 |
+| [颜色与改动标记](/docs/code-plugins/decorations.md) | 给文档上色，标记文件和行 |
+| [动作](/docs/code-plugins/actions.md) | 用按钮、菜单和快捷键触发插件进程，Git 菜单 |
+| [其他能力](/docs/code-plugins/capabilities.md) | 状态栏、语言服务器、运行程序、选择与输入、图片，各种能力的错误码和限额 |
 
 ## 开发与发布
 

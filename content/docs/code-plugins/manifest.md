@@ -89,13 +89,13 @@ weight: 30
 - 订阅对象是窗口中已读入内存、不超过 16 MiB 的文本文档。有磁盘路径的文档还须通过文件权限的检查，
   见[代码插件的权限](/docs/code-plugins/permissions.md)。
 - 有匹配的文档时 Winc 启动进程，并发送 `winc/documentOpened`、`winc/documentChanged` 与
-  `winc/documentClosed`，见[文档与文件](/docs/code-plugins/files.md)。进程跟踪着文档时不会空闲退出。
+  `winc/documentClosed`，见[文本文档](/docs/code-plugins/documents.md)。进程跟踪着文档时不会空闲退出。
 - 预览页面显示期间，进程同样订阅预览所对应的源文档，不要求 `documents`，见
   [文档视图与预览](/docs/code-plugins/document-views.md)。
 
 ### completion
 
-`completion` 让进程向补全列表增加候选，协议见[其他能力](/docs/code-plugins/capabilities.md)。
+`completion` 让进程向补全列表增加候选，协议见[补全](/docs/code-plugins/completion.md)。
 
 | 字段                | 类型       | 必需 | 说明                                                                 |
 | ------------------- | ---------- | ---- | -------------------------------------------------------------------- |

@@ -1,18 +1,20 @@
 ---
 title: "页面节点"
-weight: 90
+weight: 110
 ---
 
 页面的内容是一棵节点树。插件进程用 `winc/render` 的 `nodes` 数组整体设置内容，用 `winc/update` 的 `node`
-替换其中的一个节点。两条通知的参数、渲染流程和事件的送达见[页面](/docs/code-plugins/pages.md)，
-本章只讲节点本身。
+替换其中的一个节点。两条通知的参数和渲染流程见[渲染与局部更新](/docs/code-plugins/rendering.md)，事件的送达见
+[页面事件与焦点](/docs/code-plugins/events.md)，本章只讲节点本身。
 
-本章分为两页。
+本章分为三页。
 
 - 本页讲节点树的通用规则，包括类型一览、标识 `id`、字段的读取方式、单位和颜色、图标、各项上限、事件，
   以及布局节点 `box`、`tabs`、`separator` 和 `documentView`。
-- [内容与控件节点](/docs/code-plugins/nodes-content.md)讲其余的节点，包括文字、代码、链接、列表、进度条、
-  Markdown、公式、表格、图片、矢量图、动画、按钮、输入框、复选框、选择框、滑块和播放控件，并给出组合示例。
+- [内容节点](/docs/code-plugins/nodes-content.md)讲显示内容的节点，包括文字、代码、链接、列表、进度条、
+  Markdown、公式、表格、图片、矢量图和动画。
+- [控件节点](/docs/code-plugins/nodes-controls.md)讲可以交互的节点，包括按钮、输入框、复选框、选择框、滑块和播放控件，
+  并给出组合示例。
 
 ## 节点树
 
@@ -69,7 +71,7 @@ weight: 90
 
 ### 事件字段
 
-节点上的用户操作通过下表的通知送回插件。通知的完整参数、合并和送达顺序见[页面](/docs/code-plugins/pages.md)，
+节点上的用户操作通过下表的通知送回插件。通知的完整参数、合并和送达顺序见[页面事件与焦点](/docs/code-plugins/events.md)，
 这里只列出识别节点的字段。所有事件都带 `page`，页面有标签编号时还带 `tab`，文件页面的编辑类事件还可能带
 `version`。
 
@@ -171,7 +173,7 @@ weight: 90
 指针悬停时显示，最多 500 个字符，可以含换行。去掉首尾空白后为空的提示等于没有提示。
 
 没有 `title` 字段。`tabs` 的 `titles` 是各子节点的标题，页面标签的标题用 `winc/setTitle` 设置，见
-[页面](/docs/code-plugins/pages.md)。
+[渲染与局部更新](/docs/code-plugins/rendering.md)。
 
 ### 无障碍名称
 
@@ -282,7 +284,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 - 元数据预算包括节点存储、文字、子节点索引、富文本段、链接目标、解析后的排版数据和图片的元数据，如帧标签、
   名称和热点。内嵌图片的数据另计，见[其他能力](/docs/code-plugins/capabilities.md)中的 `winc/putImage`。
 - 整个窗口还有输入框文字合计 16000000 个字符（`windowFieldText`）和同时播放 4096 个播放控件
-  （`playTimers`）的上限，见[页面](/docs/code-plugins/pages.md)。
+  （`playTimers`）的上限，见[渲染与局部更新](/docs/code-plugins/rendering.md#限额与丢弃)。
 
 ### 超出上限时
 
@@ -305,7 +307,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 - 替换后超出页面文字总量、窗口输入框文字总量或播放控件的限额时，受影响的标签保留原内容，Winc 在输出记录中写
   `页面「<页面>」超出文字或播放控件限额，受影响的标签保留原内容。`。
 - 页面中没有 `id` 对应的节点时，写 `已忽略 winc/update：页面 "<页面>" 没有打开的节点 "<id>"`。
-- 唯一例外是可编辑代码框的只读预览，见[内容与控件节点](/docs/code-plugins/nodes-content.md)。
+- 唯一例外是可编辑代码框的只读预览，见[内容节点](/docs/code-plugins/nodes-content.md)。
 
 被拒绝的更新不会改变页面，因此插件应当让每个替换节点自成一体，并在发送前按本章的上限自行截取。
 
@@ -384,7 +386,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 `id` 是最内层的这样的节点，此时不选中单词。容器内的链接、输入框、按钮和其他控件保持自己的行为，单击、拖选
 和三击选择也和原来一样。`Tab` 键或 `winc/focus` 可以把焦点移到它，按回车发出同样的通知。
 
-`activate` 常和卡片一起用来做列表中的可打开项，见[内容与控件节点](/docs/code-plugins/nodes-content.md)中
+`activate` 常和卡片一起用来做列表中的可打开项，见[控件节点](/docs/code-plugins/nodes-controls.md#带卡片的列表)中
 的列表示例。
 
 #### 点击
@@ -402,12 +404,12 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 
 `drop: true` 且有唯一 `id` 的 `box` 接收从系统文件管理器、本窗口或其他窗口的文件树拖来的文件，每次放下发一条 `winc/drop`，参数是 `page`、`tab`、`id` 和
 `paths`。字段、数量限制、授权和不发送的情形与输入框的 `images` 相同，见 `input` 节点的
-[图片与文件](/docs/code-plugins/nodes-content.md#图片与文件)。来自系统和其他窗口的文件拖到容器上方时 Winc 高亮容器。没有有效且唯一的 `id` 时 `drop` 被忽略。
+[图片与文件](/docs/code-plugins/nodes-controls.md#图片与文件)。来自系统和其他窗口的文件拖到容器上方时 Winc 高亮容器。没有有效且唯一的 `id` 时 `drop` 被忽略。
 
 #### 背景图
 
 `backdrop` 是一个 `svg` 节点对象，字段和上限与页面中的 `svg` 节点相同，见
-[内容与控件节点](/docs/code-plugins/nodes-content.md)，但 `hotspots` 一律被丢弃。
+[内容节点](/docs/code-plugins/nodes-content.md)，但 `hotspots` 一律被丢弃。
 
 - 背景图按显示尺寸绘制在容器可见区域的正中，被容器裁剪，容器比图小时也是这样。
 - 它不随增长容器或带 `maxHeight` 容器的内容滚动，也不能交互、聚焦、选择，不属于页面文字。

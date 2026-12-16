@@ -1,6 +1,6 @@
 ---
 title: "官方示例插件"
-weight: 180
+weight: 260
 ---
 
 官方插件仓库 DEEIX-AI/winc-plugins 中有六个代码插件，从最小到最大依次可以作为不同类型插件的参考。它们的 `plugin.json` 都写 `"winc": ">=0.3.602"`，
@@ -45,7 +45,7 @@ SQLite 数据库的只读查看器，是最小的文件页面。清单只有 `ma
 
 进程用 `winc/pageOpened`、`winc/click`、`winc/change`、`winc/input`、`winc/submit` 响应页面，用 `winc/render` 绘制，用 `winc/readFile` 读取数据库文件，
 页面由 `heading`、`text`、`table`、`select`、`input`、`button`、`tabs`、`box` 和 `code` 节点组成。它不使用编辑、保存和文档视图，适合作为只读查看器的起点。
-节点见[页面节点](/docs/code-plugins/nodes.md)，文件页面见[页面](/docs/code-plugins/pages.md) 与[文档与文件](/docs/code-plugins/files.md)。
+节点见[页面节点](/docs/code-plugins/nodes.md)，文件页面见[页面](/docs/code-plugins/pages.md) 与[文件页面](/docs/code-plugins/file-pages.md)。
 
 ## ipynb
 
@@ -58,7 +58,7 @@ Jupyter 笔记本的读取、编辑和运行。它是可编辑的文件页面，
 - **`winc/focus`、`winc/reveal`、`winc/scrolled`、`winc/focused`。** 控制单元格间的焦点和滚动。
 - 页面节点包括 `markdown`、`code`、`image`、`svg`、`animation`、`progress`、`tabs`、`box` 和 `input`。
 
-它声明的权限是自己的程序和 `file`。保存流程的消息见[文件页面](/docs/code-plugins/files.md#文件页面)，页面事件见[页面](/docs/code-plugins/pages.md)。
+它声明的权限是自己的程序和 `file`。保存流程的消息见[文件页面](/docs/code-plugins/file-pages.md)，页面事件见[页面事件与焦点](/docs/code-plugins/events.md)。
 
 ## pdfium
 
@@ -99,7 +99,7 @@ Typst 文档的实时预览，用预览放置。
 
 预览页面不替换文本编辑器，而是出现在编辑器的「预览」「分栏」模式中。进程收到 `winc/documentOpened` 与 `winc/documentChanged`，跟随尚未保存的修改，
 用 `winc/readFile` 读取被包含的文件，并回答 `winc/viewMap` 在源码与预览之间双向定位。放置方式与限制见[文档视图与预览](/docs/code-plugins/document-views.md)，
-文档事件见[文档与文件](/docs/code-plugins/files.md)。
+文档事件见[文本文档](/docs/code-plugins/documents.md)。
 
 ## agent
 

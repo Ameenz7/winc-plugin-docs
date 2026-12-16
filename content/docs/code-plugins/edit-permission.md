@@ -1,6 +1,6 @@
 ---
 title: "编辑权限与差异"
-weight: 120
+weight: 170
 ---
 
 `edit` 权限让插件经编辑器的缓冲区修改工作区内的文本文件。与直接替换磁盘文件的 `winc/writeFile` 不同，这样的写入是编辑器里的
@@ -12,7 +12,7 @@ weight: 120
 
 | 消息                   | 种类 | 需要 `edit` 权限 | 作用                                                  |
 | ---------------------- | ---- | ---------------- | ----------------------------------------------------- |
-| `winc/writeFile`       | 请求 | 带 `text` 时     | 经缓冲区写入文件并保存，记下基线。字段见[文档与文件](/docs/code-plugins/files.md) |
+| `winc/writeFile`       | 请求 | 带 `text` 时     | 经缓冲区写入文件并保存，记下基线。字段见[读写文件](/docs/code-plugins/files.md) |
 | `winc/getBaseline`     | 请求 | 是               | 读取文件写入之前的内容                                |
 | `winc/listChanges`     | 请求 | 是               | 列出写入过而尚未保留或撤销的文件                      |
 | `winc/keepChanges`     | 请求 | 是               | 保留修改，忘记基线                                    |
@@ -37,7 +37,7 @@ Winc 在处理每个请求时按当前批准的权限判断，所以撤销之后
 
 - 本页的 `winc/getBaseline`、`winc/listChanges`、`winc/keepChanges`、`winc/rejectChanges` 返回错误码 -32010，说明为
   「插件没有执行此请求的权限。」。已记下的基线保留在窗口中，但插件读不到。
-- 只带 `text` 的 `winc/writeFile` 不再经过编辑器，按普通的文件写入处理，需要 `file` 权限，见[文档与文件](/docs/code-plugins/files.md)。
+- 只带 `text` 的 `winc/writeFile` 不再经过编辑器，按普通的文件写入处理，需要 `file` 权限，见[读写文件](/docs/code-plugins/files.md)。
 
 `edit` 权限允许的事情如下。
 
@@ -55,9 +55,9 @@ Winc 在处理每个请求时按当前批准的权限判断，所以撤销之后
 编辑器里打开的文件可能带有尚未保存的修改。读取它们有三种方式，都不需要 `edit` 权限，但仍然需要 `file` 权限，因为这些文字属于磁盘上的文件。
 
 - `winc/readFile` 带 `"unsaved": true`。文件作为文本标签打开时应答缓冲区的文字 `{ "text": ... }`，包括未保存的修改，
-  文件没有打开时读取磁盘。字段和限制见[文档与文件](/docs/code-plugins/files.md)。
-- `winc/getEditor` 读取当前文本文档，带文字和选区，同样见[文档与文件](/docs/code-plugins/files.md)。
-- 声明了 `main.documents` 的插件收到被跟踪文档的 `winc/documentOpened` 和 `winc/documentChanged`，见[文档与文件](/docs/code-plugins/files.md)。
+  文件没有打开时读取磁盘。字段和限制见[读写文件](/docs/code-plugins/files.md)。
+- `winc/getEditor` 读取当前文本文档，带文字和选区，同样见[文本文档](/docs/code-plugins/documents.md)。
+- 声明了 `main.documents` 的插件收到被跟踪文档的 `winc/documentOpened` 和 `winc/documentChanged`，见[文本文档](/docs/code-plugins/documents.md)。
 
 经缓冲区写入时，基线和修改都以缓冲区为准。缓冲区有未保存的修改时的行为如下。
 

@@ -1,338 +1,34 @@
 ---
 title: "其他能力"
-weight: 150
+weight: 230
 ---
 
-本页说明代码插件在页面、文档和文件之外可以使用的能力，包括参与补全列表、给文档上色、标记文件和行、在状态栏显示文字、
-使用 Winc 已运行的语言服务器、运行程序、请用户选择或输入、预先送入图片，以及用声明式用法触发动作。传输、
-`winc/initialize`、通知与错误码的总则见[协议](/docs/code-plugins/protocol.md)，页面见[页面](/docs/code-plugins/pages.md)，
-节点见[页面节点](/docs/code-plugins/nodes.md)，文档与文件见[文档与文件](/docs/code-plugins/files.md)。
+本页说明代码插件在页面、文档和文件之外可以使用的几种能力，包括在状态栏显示文字、使用 Winc 已运行的语言服务器、运行程序、
+请用户选择或输入和预先送入图片，并汇总各种能力的前提、用户操作的时限、错误码和限额。参与补全列表见
+[补全](/docs/code-plugins/completion.md)，给文档上色、标记文件和行见[颜色与改动标记](/docs/code-plugins/decorations.md)，
+用声明式用法触发动作见[动作](/docs/code-plugins/actions.md)。传输、`winc/initialize`、通知与错误码的总则见
+[协议](/docs/code-plugins/protocol.md)，页面见[页面](/docs/code-plugins/pages.md)，节点见
+[页面节点](/docs/code-plugins/nodes.md)，文档与文件见[读写文件](/docs/code-plugins/files.md)和
+[文本文档](/docs/code-plugins/documents.md)。
 
 ## 能力一览
 
 | 能力 | 消息 | 方向 | 前提 |
 | ---- | ---- | ---- | ---- |
-| 补全 | `winc/completion` | Winc 发给插件，请求 | 清单中的 `main.completion` 与 `main.documents` |
-| 颜色 | `winc/setColors` | 插件发给 Winc，通知 | 跟踪该文档，见[文档与文件](/docs/code-plugins/files.md) |
-| 文件标记 | `winc/setFileMarks` | 插件发给 Winc，通知 | 无 |
-| 行标记 | `winc/setLineMarks` | 插件发给 Winc，通知 | 跟踪该文档 |
-| 状态栏文字 | `winc/setStatus`，`winc/statusClicked` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无 |
-| 语言服务器 | `winc/lspServers`，`winc/lspRequest` | 插件发给 Winc，请求 | 跟踪该文档 |
-| 运行程序 | `winc/run` | 插件发给 Winc，请求 | `process` 权限覆盖所运行的程序 |
-| 选择与输入 | `winc/showPick`，`winc/showInput`，`winc/chooseFile` | 插件发给 Winc，请求 | 最近 5 秒内有一次用户操作 |
-| 图片 | `winc/putImage` | 插件发给 Winc，通知 | 无 |
-| 动作 | `winc/action` | Winc 发给插件，通知 | 清单中的 `main:` 目标 |
-
-下文各表中的「限额名」是 `winc/initialize` 的 `capabilities.limits` 中对应的字段名，协商方式见协议页。插件应以收到的值为准，
-不要把本页的数字写死。通知的参数有误时，Winc 忽略这条消息并在插件的输出记录中写一行原因，累计过多的无效消息会使
-Winc 停止进程，见协议页。请求的参数有误时返回 `-32602`。
-
-## 补全
-
-插件可以向 Winc 的补全列表加入候选，也可以筛选并重排语言服务器给出的候选。Winc 在需要补全时向插件发出请求
-`winc/completion`，插件在时限内应答即可，不需要事先注册。
-
-### 清单
-
-清单顶层 `main` 中的 `completion` 声明插件参与哪些语言的补全。
-
-| 字段 | 类型 | 必需 | 说明 |
-| ---- | ---- | ---- | ---- |
-| `languages` | 字符串数组 | 是 | Winc 为这些语言的文档询问插件。写语言标识，或写 `*` 表示所有语言。至少 1 项，至多 64 项，重复的项只保留一次 |
-| `triggerCharacters` | 字符串数组 | 否 | 输入后立即打开补全列表的字符，每项恰为一个字符，至多 16 项（限额名 `completionTriggerCharacters`），重复的项只保留一次。默认为空 |
-| `transform` | 布尔 | 否 | 为 `true` 时 Winc 同时把语言服务器的候选发给插件，并按应答中的 `keep` 取舍。默认为 `false` |
-
-`completion` 不是对象、`languages` 缺失或为空、`triggerCharacters` 中有不是单个字符的项时，`main` 无效。未知的键被忽略并作为问题报告。
-
-Winc 只询问进程正在跟踪的文档，因此 `languages` 中的语言还须被 `main.documents` 覆盖（该数组含有同一语言标识或 `*`），
-否则不会发出请求。`main.documents` 的含义和需要的权限见[代码插件的清单](/docs/code-plugins/manifest.md)与[文档与文件](/docs/code-plugins/files.md)。
-
-```json
-{
-  "main": {
-    "command": "${plugin:dir}/.winc-bin/acme-complete",
-    "documents": ["toml"],
-    "completion": {
-      "languages": ["toml"],
-      "triggerCharacters": ["."],
-      "transform": false
-    }
-  }
-}
-```
-
-### 请求 `winc/completion`
-
-`capabilities.hostRequests` 列出了 `winc/completion`，插件可以据此判断当前的 Winc 是否会发出这个请求。请求的 `id` 是整数，应答须使用同一个 `id`。Winc 在发出请求之前先把文档的修改同步给插件（`winc/documentChanged`），
-因此插件看到的文本与 `revision` 一致。
-
-| 参数 | 类型 | 说明 |
-| ---- | ---- | ---- |
-| `document` | 整数 | 文档标识，与 `winc/documentOpened` 中的相同 |
-| `revision` | 整数 | 请求所依据的文档版本 |
-| `position` | 对象 | 光标位置 `{line, column}`，行号和列号都从 1 起，列按字符计 |
-| `trigger` | 字符串 | `invoked` 表示用户手动调出，或由普通输入打开列表。`character` 表示输入了 `triggerCharacters` 中的字符。`incomplete` 表示上一次应答的 `isIncomplete` 为 `true`，用户继续输入时再次询问 |
-| `character` | 字符串 | 只在 `trigger` 为 `character` 时出现，是输入的那个字符 |
-| `items` | 数组 | 只在清单写了 `"transform": true` 时出现，是语言服务器的候选，见下文的[转换语言服务器的候选](#转换语言服务器的候选) |
-
-输入的字符不在 `triggerCharacters` 中时，`trigger` 为 `invoked`，不会带 `character`。
-
-没有为文档运行语言服务器时，只有用户手动调出补全或输入了触发字符，Winc 才会询问插件。
-
-### 应答
-
-应答的 `result` 是对象，也可以是 `null`（视为没有候选）。`result` 不是对象，或其中的 `items`、`keep` 不是数组时，整个应答被丢弃，
-输出记录中写「应答不是对象，或其中的 "items" 和 "keep" 不是数组」。应答是 JSON-RPC 错误时，错误的 `message` 写入输出记录，列表不受影响。
-
-| 字段 | 类型 | 必需 | 说明 |
-| ---- | ---- | ---- | ---- |
-| `items` | 数组 | 否 | 插件自己的候选，见下表。至多采用前 500 个（限额名 `completionItems`），其余被略去并在输出记录中写明个数 |
-| `keep` | 整数数组 | 否 | 只在 `transform` 为 `true` 时有效，见下文 |
-| `isIncomplete` | 布尔 | 否 | 为 `true` 时，用户继续输入后 Winc 再次询问，`trigger` 为 `incomplete`。默认为 `false` |
-
-应答正文超过 256 KiB（限额名 `completionReplyBytes`）时不被解析，同样按上述无效应答处理。
-
-#### 候选的字段
-
-| 字段 | 类型 | 必需 | 说明 |
-| ---- | ---- | ---- | ---- |
-| `label` | 字符串 | 是 | 列表中显示的名称，不能为空 |
-| `kind` | 整数 | 否 | LSP 的 `CompletionItemKind`，取 1 至 25，决定列表中的图标 |
-| `detail` | 字符串 | 否 | 名称旁的简短说明 |
-| `documentation` | 字符串 | 否 | 详细说明，Markdown 格式 |
-| `filterText` | 字符串 | 否 | 按用户输入筛选时使用的文字，默认使用 `label` |
-| `sortText` | 字符串 | 否 | 排序使用的文字，默认使用 `label` |
-| `insertText` | 字符串 | 否 | 选中后插入的文字，默认使用 `label` |
-| `snippet` | 布尔 | 否 | 为 `true` 时 `insertText` 按 LSP 代码片段语法解释，默认为 `false` |
-| `range` | 对象 | 否 | 被替换的范围 `{start, end}`，两端都是 `{line, column}`。默认替换光标所在的词 |
-| `additionalEdits` | 数组 | 否 | 选中时一并应用的其他修改，每项为 `{range, text}`，至多 16 项（限额名 `completionItemEdits`） |
-
-可选字段写成 `null` 与不写相同。字段的约束。
-
-- `range` 必须在文本之内，起点不在终点之后，两端在同一行，并且包含光标（起点不在光标之后，终点不在光标之前）。
-- `additionalEdits` 的各项范围必须在文本之内，彼此不重叠，也不与 `range`（没有写 `range` 时为光标所在的词）重叠。端点相接和同一位置的多次插入不算重叠。
-- 候选不会被再次解析，因此 `documentation`、`additionalEdits` 等须在应答中给全。
-
-字段的类型不对或违反上述约束的候选被略去，输出记录中写「已略去 winc/completion 应答中 N 个无效的候选，其中第一个的 "字段" 有误」，其余候选照常使用。
-
-### 转换语言服务器的候选
-
-清单写了 `"transform": true` 时，Winc 先等语言服务器的候选到达，再把它们发给插件，列表在插件应答或超时之前不显示。请求中的
-`items` 是服务器候选的当前顺序，至多 2000 个（限额名 `completionTransformItems`），每项包含以下内容。
-
-| 字段 | 说明 |
-| ---- | ---- |
-| `label` | 候选名称 |
-| `kind` | 有时才出现 |
-| `detail` | 有时才出现 |
-| `filterText` | 有时才出现 |
-| `sortText` | 有时才出现 |
-| `insertText` | 有时才出现。服务器没有给出 `insertText` 时，取其文本编辑中的新文字 |
-
-数组中的下标就是候选的标识。应答中的 `keep` 列出要保留的候选下标，按其顺序显示。
-
-- 不写 `keep` 时保留全部服务器候选。
-- 越界的下标和重复的下标被忽略。
-- 超过前 2000 个的服务器候选没有发给插件，它们保留在列表末尾，排在 `keep` 指出的候选之后。
-- 插件自己的候选（`items`）按 `sortText`（没有时按 `label`）插入保留的候选之间，保留的候选顺序不变。
-
-没有语言服务器给出候选时，转换模式的插件仍被询问，`items` 为空数组。多个插件都声明了 `transform` 时，按插件标识的先后依次处理，
-共用同一个 300 毫秒的时限。
-
-### 时限与取消
-
-| 情形 | 时限 | 超时的后果 |
-| ---- | ---- | ---- |
-| 不转换服务器候选 | 请求发出后 1000 毫秒（限额名 `completionMs`） | 之后到达的应答被丢弃，输出记录中写「winc/completion 未在时限内应答」 |
-| 转换服务器候选 | 服务器候选到达后 300 毫秒（限额名 `completionTransformMs`） | 显示服务器的候选，不做改动 |
-
-- 不转换候选的插件与语言服务器同时被询问，先到的先显示，后到的并入已打开的列表。应答到达时列表已关闭或光标已离开该词，应答被丢弃。
-- 转换模式下应答是错误，也按超时处理。
-- 用户继续输入产生新请求时，Winc 向插件发出 `$/cancelRequest` 取消旧请求，插件可以不理会，其应答会被丢弃。
-- 参与同一文档补全的多个插件按插件标识排序。
-
-### 示例
-
-用户在 TOML 文档的 `[package]` 之下输入 `ver`，插件给出一个候选并替换已输入的三个字符。
-
-```text
-Winc → 插件  {"jsonrpc":"2.0","id":41,"method":"winc/completion","params":{"document":3,"revision":18,"position":{"line":4,"column":4},"trigger":"invoked"}}
-插件 → Winc  {"jsonrpc":"2.0","id":41,"result":{"items":[{"label":"version","kind":10,"detail":"包的版本","insertText":"version = \"${1:0.1.0}\"","snippet":true,"range":{"start":{"line":4,"column":1},"end":{"line":4,"column":4}}}],"isIncomplete":false}}
-```
-
-## 颜色
-
-`winc/setColors` 为插件跟踪的文档的一些范围指定语义颜色。颜色叠加在 Winc 的词法着色和语言服务器的语义标记之上，
-插件给出的范围优先。
-
-| 参数 | 类型 | 必需 | 说明 |
-| ---- | ---- | ---- | ---- |
-| `document` | 整数 | 是 | 文档标识，须是插件正在跟踪的文档 |
-| `revision` | 整数 | 是 | 颜色所依据的文档版本，须是 Winc 最近发给插件的 64 个版本之一（限额名 `revisions`） |
-| `kinds` | 字符串数组 | 是 | 种类名称，至多 64 个（限额名 `colorKinds`），见下表 |
-| `data` | 整数数组 | 是 | 每 4 个整数描述一段颜色，见下文。长度须是 4 的倍数，至多 100000 段（限额名 `colors`） |
-| `lines` | 对象 | 否 | `{start, end}`，从 1 起的首行和末行，含末行。给出时只替换这些行 |
-
-`data` 中每段的 4 个整数依次如下。
-
-1. 行号，从 1 起。
-2. 列号，从 1 起，按字符计。
-3. 长度，按字符计，至少为 1。
-4. 种类，即 `kinds` 中的下标。
-
-各整数须是不超过 9007199254740991 的正整数（种类下标从 0 起），下标超出 `kinds`，或给出 `lines` 时有段落在这些行之外，整条消息无效。
-
-### 种类
-
-`kinds` 中的名称与语言服务器语义标记的类别名称相同，Winc 把它们归并为内置的着色类别，颜色取自当前主题的语法色。
-
-| 名称 | 着色类别 |
-| ---- | -------- |
-| `namespace`、`type`、`class`、`enum`、`interface`、`struct`、`typeParameter`、`typeAlias`、`typedef`、`union`、`concept`、`builtinType` | 类型 |
-| `parameter`、`variable` | 变量 |
-| `property`、`event` | 属性 |
-| `enumMember` | 内置名称 |
-| `function`、`method`、`macro` | 函数 |
-| `keyword`、`modifier` | 关键字 |
-| `comment` | 注释 |
-| `string`、`regexp` | 字符串 |
-| `number` | 数字 |
-| `decorator` | 装饰器 |
-
-不在表中的名称不会使消息无效，只是使用该种类的段被略去，输出记录中写「已略去 N 段种类无法识别的颜色」。
-
-### 替换范围与版本
-
-- 不写 `lines` 时，这条消息替换插件为该文档给出的全部颜色。`data` 为空数组就是清除。
-- 写了 `lines` 时只替换这些行，其余行保留此前的颜色。
-- 同一行上互相重叠的段，只保留起点靠前的那一段，其余被略去。
-- 插件没有跟踪该文档时，消息被忽略，输出记录中写「已忽略 winc/setColors：插件没有跟踪文档 N」。`revision` 不在最近的 64 个版本之内时，消息被静默忽略。
-- 给出的版本落后于文档的当前版本时，颜色随其后的修改平移，修改覆盖的行暂时没有颜色，等插件处理那些修改后再给出。较新的结果已经覆盖某范围时，
-  迟到的旧结果被忽略，清除也算覆盖。
-- 一个插件为一个文档最多保存 500000 段（限额名 `storedColors`）。局部更新会使总数超过上限时被拒绝，此前的颜色保留，输出记录中写
-  「已清除插件给此文档的颜色：总数超过 500000 段的上限」。
-- 颜色按插件分别保存，进程停止后随之清除。
-
-```json
-{
-  "jsonrpc": "2.0",
-  "method": "winc/setColors",
-  "params": {
-    "document": 3,
-    "revision": 18,
-    "kinds": ["keyword", "string"],
-    "data": [1, 1, 6, 0, 1, 10, 7, 1]
-  }
-}
-```
-
-这条消息把文档第 1 行从第 1 列起的 6 个字符着为关键字，从第 10 列起的 7 个字符着为字符串。
-
-## 改动标记
-
-### 文件标记
-
-`winc/setFileMarks` 像 Git 状态一样为文件着色，用来显示插件自己判断的改动。
-
-| 参数 | 类型 | 必需 | 说明 |
-| ---- | ---- | ---- | ---- |
-| `marks` | 数组 | 是 | 标记列表，一条消息至多 10000 项（限额名 `marks`） |
-| `replace` | 布尔 | 否 | 为 `true` 时这条消息替换插件此前的全部文件标记。否则只更新列出的文件。默认为 `false` |
-
-每个标记是一个对象。
-
-| 字段 | 类型 | 必需 | 说明 |
-| ---- | ---- | ---- | ---- |
-| `path` | 字符串 | 二选一 | 本机路径。相对路径相对于本机的工作区目录 |
-| `remote` | 对象 | 二选一 | `{host, path}`，工作区所在 SSH 主机上的文件，`path` 以 `/` 开头且不含 `..`。两个字段不能同时给出 |
-| `kind` | 字符串或 `null` | 是 | `added`、`modified`、`deleted`、`renamed`、`untracked`、`ignored` 或 `conflict`。`null` 表示移除这个文件的标记（`capabilities.fileMarkRemoval` 为 `true`） |
-
-`kind` 缺失、不是上述取值，或位置字段有误时，整条消息无效。
-
-显示规则如下。
-
-- 文件树中该文件的名称、字母标记和标签的标题使用 Winc 的 Git 颜色。`ignored` 的文件以淡色显示，其下的各项同样处理。
-- 工作区之内文件的各级目录显示一个小点，颜色取其下优先级最高的种类，顺序由低到高为 `untracked`、`added`、`renamed`、`modified`、`conflict`，
-  `deleted` 和 `ignored` 不向上汇总，与 Git 的显示相同。
-- 多个插件标记同一文件时，取插件标识排在前面的插件。插件的标记优先于 Winc 自己的 Git 状态。
-- `remote` 的主机须是本窗口工作区所在且已连接的主机，否则该标记被略去，输出记录中写「已忽略 N 个不在本窗口主机上的文件标记」。无法换算为绝对路径的本机路径同样被略去。
-- 进程停止后，插件的全部文件标记随之清除。
-
-限额如下。
-
-| 限额名 | 数值 | 说明 |
-| ------ | ---- | ---- |
-| `marks` | 10000 | 一条消息的标记数 |
-| `fileMarks` | 100000 | 一个插件保留的标记数。超出的被略去，输出记录中写「已忽略 N 个文件标记：一个插件最多保留 100000 个」 |
-| `markPathBytes` | 4096 | 换算后单条路径的字节数 |
-| `markDepth` | 128 | 单条路径的段数 |
-| `markPrefixes` | 200000 | 一个插件的路径树中的节点数，共用的前缀只计一次 |
-| `markStorageBytes` | 16777216 | 路径树中各节点名称的总字节数 |
-
-超出路径限额的标记被略去，已有标记不受影响。
-
-```json
-{
-  "jsonrpc": "2.0",
-  "method": "winc/setFileMarks",
-  "params": {
-    "replace": true,
-    "marks": [
-      { "path": "src/lib.rs", "kind": "modified" },
-      { "path": "target", "kind": "ignored" }
-    ]
-  }
-}
-```
-
-### 行标记
-
-`winc/setLineMarks` 为插件跟踪的文档在行号栏旁画改动标记。
-
-| 参数 | 类型 | 必需 | 说明 |
-| ---- | ---- | ---- | ---- |
-| `document` | 整数 | 是 | 文档标识，须是插件正在跟踪的文档 |
-| `revision` | 整数 | 是 | 标记所依据的文档版本，须是最近 64 个发给插件的版本之一 |
-| `marks` | 数组 | 是 | 至多 10000 项，每项 `{start, end, kind}` |
-
-每项的字段如下。
-
-| 字段 | 类型 | 说明 |
-| ---- | ---- | ---- |
-| `start` | 整数 | 起始行，从 1 起 |
-| `end` | 整数 | 末行，从 1 起，含末行，不小于 `start`。`kind` 为 `deleted` 时不看这个字段，可以省略 |
-| `kind` | 字符串 | `added`、`modified` 或 `deleted` |
-
-- `deleted` 的标记画在 `start` 行之上。文档的行数加 1 表示在文档末尾删去了若干行。
-- 一条消息替换插件此前为该文档给出的全部行标记。`marks` 为空数组时只释放这个插件的标记。
-- 标记不能被点击。文档有插件的行标记时，Winc 不再为这个文档画自己的 Git 标记和未保存修改的标记，所有插件的标记合并后一起显示。
-  重叠的标记合并，`modified` 优先于 `added`，相同位置的 `deleted` 只画一个。没有任何插件提供标记时，Git 标记恢复。
-- 插件没有跟踪该文档时，消息被忽略，输出记录中写「已忽略 winc/setLineMarks：插件没有跟踪文档 N」。`revision` 不在最近的 64 个版本之内，
-  或早于此前已接受的版本时，消息被静默忽略，空数组也是如此。
-- 版本落后于文档的当前版本时，标记随之后的修改平移，修改覆盖的行上的标记隐藏，直到插件给出新的标记。超出该版本行数的标记被略去。
-- 文档关闭或进程停止后，行标记随之清除。
-
-```json
-{
-  "jsonrpc": "2.0",
-  "method": "winc/setLineMarks",
-  "params": {
-    "document": 3,
-    "revision": 18,
-    "marks": [
-      { "start": 12, "end": 14, "kind": "added" },
-      { "start": 30, "end": 30, "kind": "modified" },
-      { "start": 41, "kind": "deleted" }
-    ]
-  }
-}
-```
-
-### 颜色与标记的共同限额
-
-同一窗口内所有插件给出的颜色和行标记共用 64 MiB 的字节限额（限额名 `decorationBytes`）。超出时 Winc 先回收不可见且最早更新的文档的颜色和标记，
-无法容纳的更新可能被丢弃。被回收的文档再次变为可见时，Winc 向受影响的插件重发一次完整的 `winc/documentChanged` 快照，
-其中 `refresh` 为 `true`，版本号可以与此前相同。收到这样的快照，插件应重新给出该文档的颜色和行标记。
+| [补全](/docs/code-plugins/completion.md) | `winc/completion` | Winc 发给插件，请求 | 清单中的 `main.completion` 与 `main.documents` |
+| [颜色](/docs/code-plugins/decorations.md#颜色) | `winc/setColors` | 插件发给 Winc，通知 | 跟踪该文档，见[文本文档](/docs/code-plugins/documents.md#跟踪文档) |
+| [文件标记](/docs/code-plugins/decorations.md#文件标记) | `winc/setFileMarks` | 插件发给 Winc，通知 | 无 |
+| [行标记](/docs/code-plugins/decorations.md#行标记) | `winc/setLineMarks` | 插件发给 Winc，通知 | 跟踪该文档 |
+| [状态栏文字](#状态栏) | `winc/setStatus`，`winc/statusClicked` | 前者由插件发出，后者由 Winc 发出，均为通知 | 无 |
+| [语言服务器](#语言服务器) | `winc/lspServers`，`winc/lspRequest` | 插件发给 Winc，请求 | 跟踪该文档 |
+| [运行程序](#运行程序) | `winc/run` | 插件发给 Winc，请求 | `process` 权限覆盖所运行的程序 |
+| [选择与输入](#选择与输入) | `winc/showPick`，`winc/showInput`，`winc/chooseFile` | 插件发给 Winc，请求 | 最近 5 秒内有一次用户操作 |
+| [图片](#图片) | `winc/putImage` | 插件发给 Winc，通知 | 无 |
+| [动作](/docs/code-plugins/actions.md) | `winc/action` | Winc 发给插件，通知 | 清单中的 `main:` 目标 |
+
+各表中的「限额名」是 `winc/initialize` 的 `capabilities.limits` 中对应的字段名，协商方式见[协议](/docs/code-plugins/protocol.md)。插件应以收到的值为准，
+不要把文档中的数字写死。通知的参数有误时，Winc 忽略这条消息并在插件的输出记录中写一行原因，累计过多的无效消息会使
+Winc 停止进程，同样见协议页。请求的参数有误时返回 `-32602`。
 
 ## 状态栏
 
@@ -489,7 +185,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":12,"result":{"code":0,"stdout":"3f2a9c1\n
 
 三个请求都请用户当场回答，等用户回答后才应答。
 
-### 用户操作
+### 需要的用户操作
 
 `winc/showPick`、`winc/showInput` 与 `winc/chooseFile` 各消耗一次用户操作，即请求到达前 5 秒内（限额名 `interactionSeconds`）用户点击过插件的页面、运行过它的动作、打开过它的页面、点击过它的状态栏项，
 或在 Winc 的列表或输入框中确认过。一次操作只能用一次。没有这样的操作，或 Winc 正在显示别的输入框、列表、提示框或文件名输入时，请求返回 `-32008`，不会抢走焦点。
@@ -547,7 +243,7 @@ Winc 正在显示别的内容时的说明为「Winc 正在显示别的列表或�
 
 应答为 `{paths}`，`paths` 是按选择顺序排列的绝对路径。用户取消，或 Winc 无法显示对话框时为 `{paths: []}`，无法显示时另有提示。不能选择目录。参数有误时返回 `-32602`。
 
-选中的文件至多 32 个（限额名 `dropFiles`），只保留本机的普通文件。它们由用户授权，插件可以用 `winc/readFile` 读取恰好这些路径，不需要 `file` 权限，授权的范围和期限见[文档与文件](/docs/code-plugins/files.md)。
+选中的文件至多 32 个（限额名 `dropFiles`），只保留本机的普通文件。它们由用户授权，插件可以用 `winc/readFile` 读取恰好这些路径，不需要 `file` 权限，授权的范围和期限见[读写文件](/docs/code-plugins/files.md#用户交给插件的文件)。
 完成选择算作使用了插件。进程停止时，对话框的结果被丢弃。
 
 ```text
@@ -602,83 +298,6 @@ Winc → 插件  {"jsonrpc":"2.0","id":9,"result":{"index":1}}
 {"jsonrpc":"2.0","method":"winc/putImage","params":{"key":"3f9a0c","data":null}}
 ```
 
-## 动作
-
-声明式的按钮、菜单和快捷键可以触发代码插件，不需要插件页面。清单中它们的 `command` 写成 `main:<插件标识>.<动作标识>`，Winc 在触发时向插件进程发出通知 `winc/action`。
-
-### 目标写法
-
-| 写法 | 含义 |
-| ---- | ---- |
-| `main:<插件标识>.<动作标识>` | 触发本插件主进程的一个动作 |
-| `page:<插件标识>.<页面标识>` | 打开本插件声明的页面，页面见[页面](/docs/code-plugins/pages.md) |
-
-- `<插件标识>` 必须是本插件自己的标识。指向其他插件、没有有效的 `main`，或 `page:` 指向未声明的页面时，该条目无效并被丢弃，
-  报告为「…的值 … 不是此插件的动作」或「…不是此插件的页面」。
-- `<动作标识>` 由插件自己约定，规则同命令标识，只能使用小写字母、数字、`-` 和 `_`。清单不列出动作，也不检查插件是否处理它。
-- 可以写这两种目标的位置是 `contributes.keybindings`、`contributes.menus` 和 `contributes.buttons` 的 `command`。它们的字段、显示位置和 `when` 条件与声明式用法相同，
-  见[快捷键](/docs/contributions/keybindings.md)、[菜单](/docs/contributions/menus.md)和[按钮](/docs/contributions/buttons.md)。
-  动作不会单独列入命令面板，需要时给它配一个按钮、菜单项或快捷键。
-
-### 触发过程
-
-1. 用户点击按钮、选择菜单项或按下快捷键。
-2. 进程没有运行时 Winc 先启动它。启动期间的动作排入启动队列，初始化完成后依次交付，上限和顺序见[进程的生命周期](/docs/code-plugins/lifecycle.md)。
-3. Winc 向进程发出 `winc/action`，参数为 `{action, context}`。`action` 是动作标识，`context` 说明触发的来源和对象，字段见[协议](/docs/code-plugins/protocol.md)。
-4. 触发动作算作用户使用了插件，此后 5 秒内插件可以使用一次需要用户操作的能力，例如 `winc/showPick`、`winc/showInput`、`winc/openUrl` 和 `winc/openFile`，30 秒内可以修改一次文档，见下文的[用户操作](#用户操作)。
-
-`context.source` 为 `button`、`menu`、`key` 或 `palette`，`context.target` 为 `editor`、`file`、`folder`、`tab`、`files`（文件树中多选）或 Git 菜单的位置名称。
-对象有文件时带 `path` 与 `remote`，多选时为两个等长的列表 `paths` 与 `remote`。项目菜单的对象是项目目录，`target` 为 `folder`。
-动作作用于插件自己的页面标签时，`context` 还带 `plugin`、`page` 和 `tab`。这样的动作可以经 `winc/setDirty` 的 `edits` 声明为会修改文档的动作，
-Winc 随动作带上 `version`，见[页面](/docs/code-plugins/pages.md)和[文档与文件](/docs/code-plugins/files.md)。
-
-### Git 菜单
-
-菜单的 `where` 除文件、目录、标签、编辑区和项目外，还可以是 Git 视图中的对象，包括 `commit`（提交）、`change`（提交视图中改动的文件）、`branch`（分支）、`tag`（标签）、`stash`（储藏）和 `repository`（仓库）。
-目标是 `main:` 动作时，`context.target` 就是这个位置名称，并带着仓库根目录 `repository`（`{path, remote}`）和对象自己的字段，例如提交的完整提交号 `commit` 与说明 `subject`，
-分支的短名 `branch` 和是否为远程分支的 `remoteBranch`，标签名 `tag`，储藏的名称 `stash`（例如 `stash@{0}`）与 `subject`，改动的文件还可能带 `commit` 和 `staged`。
-各字段的完整定义见[协议](/docs/code-plugins/protocol.md)。
-
-### 处理动作的模式
-
-动作是通知，没有应答。插件收到后通常做以下几件事，各自的消息见本页相应的小节和其他页。
-
-- 用 `context` 里的路径决定对象，用 `winc/readFile` 或 `winc/getEditor` 取得内容。
-- 用 `winc/run` 运行外部程序，用 `winc/showPick` 或 `winc/showInput` 向用户询问参数。
-- 用 `winc/notify` 报告结果，用 `winc/setStatus` 显示进度，用 `winc/setFileMarks` 或 `winc/setLineMarks` 标出受影响的文件和行。
-
-下面的插件在项目的右键菜单中加一项，运行 `cargo test` 并在状态栏显示结果。
-
-```jsonc
-{
-  "id": "acme.tests",
-  "name": "Test runner",
-  "version": "1.0.0",
-  "winc": ">=0.3.602",
-  "permissions": [
-    { "kind": "process", "command": "${plugin:dir}/.winc-bin/acme-tests" },
-    { "kind": "process", "command": "cargo" }
-  ],
-  "main": {
-    "command": "${plugin:dir}/.winc-bin/acme-tests",
-    "platforms": ["macos", "linux"]
-  },
-  "contributes": {
-    "menus": [
-      { "command": "main:acme.tests.run", "where": ["project"], "title": "运行测试" }
-    ]
-  }
-}
-```
-
-```text
-Winc → 插件  {"jsonrpc":"2.0","method":"winc/action","params":{"action":"run","context":{"source":"menu","target":"folder","path":"/work/demo","remote":null}}}
-插件 → Winc  {"jsonrpc":"2.0","method":"winc/setStatus","params":{"id":"tests","text":"测试运行中"}}
-插件 → Winc  {"jsonrpc":"2.0","id":1,"method":"winc/run","params":{"argv":["cargo","test"],"cwd":{"path":"/work/demo"},"timeout":300}}
-Winc → 插件  {"jsonrpc":"2.0","id":1,"result":{"code":0,"stdout":"...","stderr":"...","stdoutTruncated":false,"stderrTruncated":false,"timedOut":false}}
-插件 → Winc  {"jsonrpc":"2.0","method":"winc/setStatus","params":{"id":"tests","text":"测试通过","tooltip":"cargo test 退出码 0"}}
-```
-
 ## 用户操作
 
 下列能力只在用户刚刚使用过插件之后有效，Winc 用这一限制防止进程在后台自行打开页面、弹出提示或修改文件。「使用」指点击插件页面中的控件和链接，
@@ -687,17 +306,17 @@ Winc → 插件  {"jsonrpc":"2.0","id":1,"result":{"code":0,"stdout":"...","stde
 | 能力 | 时限 | 说明 |
 | ---- | ---- | ---- |
 | `winc/showPick`、`winc/showInput` | 5 秒 | 消耗一次，没有时返回 `-32008` |
-| `winc/openUrl`、`winc/openFile` | 5 秒 | 消耗一次，没有时被忽略并写入输出记录，见[协议](/docs/code-plugins/protocol.md)和[文档与文件](/docs/code-plugins/files.md) |
-| `winc/applyEdit` | 30 秒 | 消耗一次，没有时返回 `-32004`，见[文档与文件](/docs/code-plugins/files.md) |
+| `winc/openUrl`、`winc/openFile` | 5 秒 | 消耗一次，没有时被忽略并写入输出记录，见[协议](/docs/code-plugins/protocol.md)和[文本文档](/docs/code-plugins/documents.md) |
+| `winc/applyEdit` | 30 秒 | 消耗一次，没有时返回 `-32004`，见[文本文档](/docs/code-plugins/documents.md) |
 | `workspace/executeCommand`（`winc/lspRequest`） | 30 秒 | 不消耗，没有时返回 `-32004` |
 
 只有收到消息之前发生的用户操作才能授权这条消息。进程退出时，尚未使用的许可作废。
 
 ## 错误码速查
 
-本页各能力用到的错误码如下，完整的错误码表见[协议](/docs/code-plugins/protocol.md)。
+[能力一览](#能力一览)中各种能力用到的错误码如下，完整的错误码表见[协议](/docs/code-plugins/protocol.md)。
 
-| 错误码 | 本页中的含义 |
+| 错误码 | 在这些能力中的含义 |
 | ------ | ------------ |
 | `-32001` | 语言服务器的结果超过 4 MiB |
 | `-32002` | 文档已关闭、没有被跟踪，或 `revision` 不是当前版本 |
@@ -712,7 +331,7 @@ Winc → 插件  {"jsonrpc":"2.0","id":1,"result":{"code":0,"stdout":"...","stde
 
 ## 限额一览
 
-下表汇总本页能力的限额名及其当前数值，与 `capabilities.limits` 中的字段一致。
+下表汇总[能力一览](#能力一览)中各种能力的限额名及其当前数值，与 `capabilities.limits` 中的字段一致。
 
 | 限额名 | 数值 | 含义 |
 | ------ | ---- | ---- |
