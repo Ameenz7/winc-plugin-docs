@@ -36,3 +36,6 @@
 
 [enable_dark_mode]
     other = "切换深色模式"
+
+[toc_title]
+    other = "本页内容"

@@ -1,9 +1,26 @@
 baseURL = "https://niox1337.github.io/winc-plugin-docs/"
-title = "Winc 插件开发文档"
-locale = "zh-CN"
-defaultContentLanguage = "zh"
+title = "Winc Plugin Docs"
+defaultContentLanguage = "en"
 hasCJKLanguage = true
 disableKinds = ["home", "taxonomy", "term"]
+
+[languages]
+  [languages.en]
+    label = "English"
+    locale = "en-US"
+    contentDir = "content/en"
+    weight = 1
+    [languages.en.markup.tableOfContents]
+      startLevel = 2
+      endLevel = 4
+  [languages.zh]
+    label = "中文"
+    locale = "zh-CN"
+    title = "Winc 插件开发文档"
+    contentDir = "content/zh"
+    weight = 2
+    [languages.zh.params.footer]
+      copyright = "Winc 插件开发文档"
 
 [module]
   [[module.imports]]
@@ -50,7 +67,7 @@ disableKinds = ["home", "taxonomy", "term"]
     enabled = false
 
   [params.footer]
-    copyright = "Winc 插件开发文档"
+    copyright = "Winc Plugin Docs"
 
   [params.social]
 

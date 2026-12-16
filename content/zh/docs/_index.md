@@ -1,7 +1,7 @@
 ---
 title: "Winc 插件开发文档"
 description: "Winc 插件的清单格式、各类用法、权限与批准、安装与发布，以及代码插件的协议。"
-url: "/"
+url: "/zh/"
 aliases:
   - "/docs/"
 ---

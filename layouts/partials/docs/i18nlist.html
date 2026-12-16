@@ -1,0 +1,14 @@
+{{- $page := .Page }}
+{{- range hugo.Sites }}
+    {{- if ne .Language.Lang $page.Lang }}
+        {{- $href := "" }}
+        {{- with where $page.Translations "Lang" .Language.Lang }}
+            {{- $href = (index . 0).RelPermalink }}
+        {{- else }}
+            {{- with .GetPage "/docs" }}
+                {{- $href = .RelPermalink }}
+            {{- end }}
+        {{- end }}
+        <li><a class="dropdown-item" href="{{ $href }}" role="button" rel="alternate" hreflang="{{ .Language.Lang }}" lang="{{ .Language.Lang }}">{{ .Language.Label }}</a></li>
+    {{- end }}
+{{- end }}

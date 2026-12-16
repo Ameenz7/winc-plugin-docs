@@ -26,6 +26,20 @@
   let activeFlashHeading = null;
   let activeFlashTimer = null;
 
+  const STRINGS = document.documentElement.lang.toLowerCase().startsWith('zh')
+    ? {
+        previousPage: '上一页',
+        region: '返回提示',
+        back: '返回',
+        close: '关闭返回提示'
+      }
+    : {
+        previousPage: 'Previous page',
+        region: 'Return prompt',
+        back: 'Back to',
+        close: 'Close return prompt'
+      };
+
   let chipEl = null;
   let actionBtn = null;
   let labelEl = null;
@@ -207,7 +221,7 @@
       if (text) return text;
     }
     const docTitle = (document.title || '').split(' | ')[0].trim();
-    return docTitle || document.title || '上一页';
+    return docTitle || document.title || STRINGS.previousPage;
   }
 
   function getOriginLabel(anchor) {
@@ -311,7 +325,7 @@
     chipEl = document.createElement('div');
     chipEl.className = 'return-chip';
     chipEl.setAttribute('role', 'region');
-    chipEl.setAttribute('aria-label', '返回提示');
+    chipEl.setAttribute('aria-label', STRINGS.region);
     chipEl.hidden = true;
 
     actionBtn = document.createElement('button');
@@ -325,7 +339,7 @@
 
     const prefixSpan = document.createElement('span');
     prefixSpan.className = 'return-chip-prefix';
-    prefixSpan.textContent = '返回';
+    prefixSpan.textContent = STRINGS.back;
 
     labelEl = document.createElement('span');
     labelEl.className = 'return-chip-label';
@@ -337,8 +351,8 @@
     closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'return-chip-close';
-    closeBtn.setAttribute('aria-label', '关闭返回提示');
-    closeBtn.title = '关闭返回提示';
+    closeBtn.setAttribute('aria-label', STRINGS.close);
+    closeBtn.title = STRINGS.close;
 
     const closeIcon = document.createElement('span');
     closeIcon.setAttribute('aria-hidden', 'true');
@@ -395,7 +409,7 @@
 
     labelEl.textContent = top.label;
     actionBtn.title = top.label;
-    actionBtn.setAttribute('aria-label', '返回 ' + top.label);
+    actionBtn.setAttribute('aria-label', STRINGS.back + ' ' + top.label);
     actionBtn.tabIndex = 0;
     closeBtn.tabIndex = 0;
 

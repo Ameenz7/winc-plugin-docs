@@ -124,6 +124,8 @@
   function isEligibleAnchor(anchor) {
     if (!anchor || anchor.tagName !== 'A') return null;
     if (anchor.hasAttribute('download')) return null;
+    // Links to another language load the full page, since the sidebar and header differ
+    if (anchor.hasAttribute('hreflang')) return null;
 
     const target = anchor.getAttribute('target');
     if (target && target !== '_self') return null;
@@ -605,6 +607,15 @@
     }
   }
 
+  // The language menu links to the translations of the page shown
+  function syncLanguageMenu(nextDoc) {
+    const curMenu = document.querySelector('#top-header .dropdown-menu');
+    const nextMenu = nextDoc.querySelector('#top-header .dropdown-menu');
+    if (curMenu && nextMenu) {
+      curMenu.innerHTML = nextMenu.innerHTML;
+    }
+  }
+
   function syncContentAttributes(curContent, nextContent) {
     curContent.className = nextContent.className;
     ['data-bs-spy', 'data-bs-root-margin', 'data-bs-target'].forEach(function (attr) {
@@ -648,6 +659,9 @@
     if (parts.curDocNav && parts.nextDocNav) {
       parts.curDocNav.innerHTML = parts.nextDocNav.innerHTML;
     }
+
+    // Language menu
+    syncLanguageMenu(parts.nextDoc);
 
     // Sidebar state (stays in DOM, preserves scrollTop)
     updateSidebar(finalUrl, parts.nextDoc);
