@@ -38,6 +38,7 @@ weight: 30
     "settings": [],
     "inputs": [],
     "dialogs": [],
+    "fileIcons": [],
     "pages": []
   }
 }

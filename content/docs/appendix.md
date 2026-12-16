@@ -104,6 +104,7 @@ plugin.json
     │                         options?, optionLabels?, extensions?, flag?, offFlag?, discover? }]
     │                      discover: { files?, path?, command?, browse?, auto? }
     ├── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
+    ├── fileIcons          [{ icon, extensions?, fileNames? }]   extensions 与 fileNames 至少一项
     └── pages              [{ id, title, opens?, where?, preview?, icon? }]   代码插件的页面，需要 main
                            fields: [key | { key, when? } | { title, label, command, when? }]
 when: { languages?, extensions?, fileNames?, projectFiles?, settings?, remote?, platforms?, values? }
