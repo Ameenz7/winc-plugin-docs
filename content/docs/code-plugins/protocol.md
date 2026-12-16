@@ -5,7 +5,7 @@ weight: 50
 
 插件进程与 Winc 之间使用 JSON-RPC 2.0 通信。消息经标准输入和标准输出传递，每条消息带 `Content-Length` 报头，帧格式与语言服务器协议（LSP）相同。本页说明传输与帧格式、请求标识、初始化与退出、错误码、取消、顺序与排队，以及不属于其他页面的几条消息，末尾给出两个方向上全部消息的索引和一个完整的会话示例。各消息的参数和应答由索引中所列的页面说明。
 
-本页的数值对应 `capabilities.revision` 为 37 的 Winc。限额的完整清单见 [14.5.1 协议限额](/docs/code-plugins/protocol-reference.md)。进程何时启动、何时退出、崩溃后如何处理见 [14.4 进程的生命周期](/docs/code-plugins/lifecycle.md)。每个窗口对每个插件至多运行一个插件进程，进程在第一次需要时启动，空闲五分钟后被请求退出。
+本页的数值对应 `capabilities.revision` 为 38 的 Winc。限额的完整清单见 [14.5.1 协议限额](/docs/code-plugins/protocol-reference.md)。进程何时启动、何时退出、崩溃后如何处理见 [14.4 进程的生命周期](/docs/code-plugins/lifecycle.md)。每个窗口对每个插件至多运行一个插件进程，进程在第一次需要时启动，空闲五分钟后被请求退出。
 
 ## 传输
 
@@ -138,7 +138,7 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 
 | 键                | 类型     | 说明                                                                                                     |
 | ----------------- | -------- | -------------------------------------------------------------------------------------------------------- |
-| `revision`        | 数字     | 能力修订号，目前为 37，每次协议内新增功能时增加，历史见下文「能力修订」                                                          |
+| `revision`        | 数字     | 能力修订号，目前为 38，每次协议内新增功能时增加，历史见下文「能力修订」                                                          |
 | `nodes`           | 字符串数组 | 页面节点的类型：`documentView`、`heading`、`text`、`separator`、`button`、`code`、`link`、`list`、`progress`、`input`、`checkbox`、`select`、`slider`、`play`、`markdown`、`math`、`table`、`image`、`svg`、`animation`、`box`、`tabs` |
 | `nodeProperties`  | 对象     | 键为节点类型，值为该类型接受的字段名数组，字段含义见 [14.7 页面节点](/docs/code-plugins/nodes.md)       |
 | `inputKeys`       | 字符串数组 | 输入框的 `keys` 可以声明的按键名：`up`、`down`、`tab`、`shift+tab`、`enter`、`escape`                 |
@@ -170,6 +170,7 @@ Winc 不期待对 `winc/initialize` 的任何回复，也没有为它设置时�
 | 35   | `box` 的 `click` 和非卡片容器的 `selected`                                                                           |
 | 36   | `input` 的 `keys`、`winc/key` 事件，以及对有焦点的输入框的 `winc/update` 在输入法组字期间也会应用                    |
 | 37   | `input` 的 `images`、`box` 的 `drop`、`winc/paste` 和 `winc/drop` 事件、`winc/chooseFile` 请求，以及对放下和选中的文件的读取授权 |
+| 38   | `winc/applyEdit` 修改的 `snippet`                                                                                    |
 
 `fields` 用来检测可选字段。例如 `fields["winc/click"]` 目前是 `["tab", "id", "url", "version", "view", "snapshot", "position"]`，旧版本的 Winc 没有其中的某些名称，插件就不应依赖它们。
 
@@ -215,9 +216,9 @@ if method in ("winc/initialize", "winc/settingsChanged"):
 | 错误码  | 含义                                       | 可能返回它的请求和说明                                                                                                                                              |
 | ------- | ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | -32601  | 方法不存在                                 | 任何方法名不在 `capabilities.requests` 中的请求，错误说明为 `Method not found`。包括把通知的方法名当作请求发送                                                      |
-| -32602  | 参数无效                                   | 所有请求。缺少必需字段、类型或范围不对，`winc/applyEdit` 中无效或重叠的修改，分块读写的序列有误，`winc/focus` 和 `winc/reveal` 指定的节点标识在页面上不存在。同时计为无效消息 |
+| -32602  | 参数无效                                   | 所有请求。缺少必需字段、类型或范围不对，`winc/applyEdit` 中无效或重叠的修改、多于一处代码片段修改或无效的代码片段语法，分块读写的序列有误，`winc/focus` 和 `winc/reveal` 指定的节点标识在页面上不存在。同时计为无效消息 |
 | -32001  | 超过大小限制                               | 任何超过 1 MiB 的请求。`winc/getEditor`、`winc/readFile`、`winc/writeFile` 的文本或文件超过 16 MiB。`winc/lspRequest` 的结果超过 4 MiB                              |
-| -32002  | 文档已关闭、已更改或暂时不可用             | `winc/getEditor`（无法复制文件句柄），`winc/applyEdit`（文档已关闭或版本号与读取时不符），`winc/lspServers`、`winc/lspRequest`（文档没有被跟踪或版本已变），编辑权限下的 `winc/writeFile`（文件在另一个窗口中打开） |
+| -32002  | 文档已关闭、已更改或暂时不可用             | `winc/getEditor`（无法复制文件句柄），`winc/applyEdit`（文档已关闭或版本号与读取时不符，或有代码片段修改时文档不是当前标签），`winc/lspServers`、`winc/lspRequest`（文档没有被跟踪或版本已变），编辑权限下的 `winc/writeFile`（文件在另一个窗口中打开） |
 | -32003  | 文档只读                                   | `winc/applyEdit`，编辑权限下的 `winc/writeFile`                                                                                                                     |
 | -32004  | 没有可用的用户操作                         | `winc/applyEdit` 在用户操作插件之后 30 秒之外或已用过。`winc/lspRequest` 发送 `workspace/executeCommand` 时同理，不消耗这次机会                                      |
 | -32005  | 同类请求过多或空间不足                     | `winc/run`、`winc/readFile`、`winc/writeFile` 各自同时进行的请求已有 8 个。`winc/showDiff` 已有 8 个。`winc/lspRequest` 已有 8 个。待写出的应答占满了预留空间。编辑权限下尚未保留或撤销的基线达到 1024 个文件或 128 MiB |
