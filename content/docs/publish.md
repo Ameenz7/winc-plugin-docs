@@ -88,7 +88,7 @@ gh repo edit acme/winc-zig --add-topic winc-plugin
 `winc` 可执行文件提供 `plugin` 子命令，不打开窗口：
 
 ```text
-winc plugin new <插件标识> [-o 目录]
+winc plugin new [--code] <插件标识> [-o 目录]
 winc plugin check [目录]
 winc plugin pack [目录] [-o 文件.zip]
 winc plugin import-vscode <扩展目录> [-o 输出目录]
@@ -107,7 +107,9 @@ winc plugin import-vscode <扩展目录> [-o 输出目录]
 生成与「新建插件」相同的插件目录，见 [10.4 节](/docs/develop.md#104-新建插件)。未给出 `-o` 时写到当前目录中以插件标识命名的
 目录。插件名称按标识最后一个 `.` 之后的部分拟定，按 `-` 和 `_` 分词并将各词首字母大写，例如
 `acme.zig-tools` 得到 `Zig Tools`，可在语言文件中修改。这一部分没有可用的词时（例如 `acme._`），名称
-取完整的标识。生成后对该目录执行 `check` 并输出结果。
+取完整的标识。生成后对该目录执行 `check` 并输出结果。加上 `--code` 时生成代码插件，目录中有清单、`locales/en-US.json`、`locales/zh-CN.json`、
+只依赖 Python 3 标准库的主进程脚本 `main.py`、`OVERVIEW.md` 和 `CHANGELOG.md`，清单中有一个页面、标签栏按钮、一个字符串设置和一个键盘动作，
+`winc` 写为运行该命令的 Winc 的版本。代码插件的发布另见 [14.12 节](/docs/code-plugins/packaging.md)。
 
 标识无效时不生成，输出用法。标识也不能以 `con`、`aux`、`com1` 等 Windows 设备名开头，例如
 `aux.tools`。`new` 只接受一个插件标识，多余的参数报错。目录已存在且不为空时不写入任何文件，退出码

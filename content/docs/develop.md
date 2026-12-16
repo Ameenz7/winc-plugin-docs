@@ -63,7 +63,7 @@ weight: 100
 | 名称     | 新插件的显示名称                                           |
 | 位置     | 插件目录所在的文件夹，默认为用户主目录。插件目录为 `<位置>/<标识>` |
 
-命令行的 `winc plugin new <插件标识>` 生成同样的目录，见 [11.7 节](/docs/publish.md#117-命令行工具)。
+命令行的 `winc plugin new <插件标识>` 生成同样的目录，见 [11.7 节](/docs/publish.md#117-命令行工具)。「添加插件」菜单中的「新建代码插件」和 `winc plugin new --code` 生成带页面和 Python 主进程的代码插件，见 [14.13 教程](/docs/code-plugins/tutorial.md)和 [14.14 开发与排错](/docs/code-plugins/troubleshooting.md)。
 
 插件目录已存在且不为空时，Winc 拒绝创建并在对话框中说明。写入中途失败时，已写入的文件被删除，
 修正问题后可以直接重试。创建后的目录结构如下：
@@ -91,7 +91,7 @@ acme.tools/
 
 ```jsonc
 {
-  "$schema": "https://niox1337.github.io/winc-plugin-docs/schema/plugin.schema.json",
+  "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "acme.tools",
   "name": "%plugin.name%",
   "description": "%plugin.description%",
