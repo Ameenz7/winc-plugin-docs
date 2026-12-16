@@ -40,6 +40,12 @@ weight: 120
 | …设置的 … 会改变程序的查找或加载方式，需要 "process" 权限 | 命令的 `env` 设置了 `PATH` 等变量，插件没有声明 `"process"`，见 [4.2 节](/docs/permissions.md#42-覆盖规则) |
 | …经 shell 运行 …，但 … 的权限只覆盖 "shell": false 的命令 | 带参数的权限只覆盖直接启动的命令，见 [4.2 节](/docs/permissions.md#42-覆盖规则) |
 | …启动 …，但它的权限要求「args」以 … 开头            | 命令的 `args` 与带参数的权限不符，见 [4.2 节](/docs/permissions.md#42-覆盖规则) |
+| …设置的 … 以 "WINC_" 开头，该前缀由 Winc 保留        | 命令或语言服务器的 `env` 中有名称以 `WINC_` 开头的变量，不区分大小写，见 [5.8 节](/docs/contributions/commands.md#执行方式) |
+| …引用变量时不能含有 …，各种 shell 对它的读法不同……   | 交给 shell 的 `command` 引用了变量，同时含有反斜杠、反引号、`#`、换行、`$` 加非变量名等文字，见 [5.8 节](/docs/contributions/commands.md#执行方式) |
+| …的值 … 不是内置语言，「extends」只能填写内置语言的标识 | 语言定义的 `extends` 不是内置语言的标识，见 [5.3 节](/docs/contributions/language-definitions.md#继承内置语言) |
+| …不能与「…」同时使用                                | 例如语言定义同时写了 `extends` 与 `grammar`                                 |
+| …的值 … 不是此插件的命令                            | `requires` 中 `install` 的值不是本插件的命令，见 [5.8 节](/docs/contributions/commands.md#安装命令) |
+| …的值 … 无效，扩展名不带开头的点号，可以含多段……     | 扩展名以点号开头或结尾、含有空段、`/` 或 Windows 文件名不允许的字符，见 [5.2 节](/docs/contributions/file-types.md) |
 | …中不能这样使用 …，它展开为完整的参数……             | 写了 `flag` 的布尔或 `flags` 的引用不是 `args` 中单独的一项或命令行中单独的一个词，见 [6.4 节](/docs/settings.md#展开为参数) |
 | …中不能引用 …，开关参数按原文传递                   | `flag`、`offFlag` 或 `flags` 的选项中写了变量                               |
 | …条件不能读取「flags」类型的设置或输入……           | `when.settings` 或对话框行的 `when.values` 引用了 `flags`                   |
