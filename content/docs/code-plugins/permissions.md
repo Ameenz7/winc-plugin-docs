@@ -117,6 +117,9 @@ weight: 30
 - **页面自己的文件。** 文件页面读取自己所显示的文件，以及带有 Winc 在保存时发出的有效 `saveToken` 的写入，由页面授权，
   不需要文件权限，所以 image-annotator 这样的插件可以不声明 `file`。其他路径和不带 `saveToken` 的写入仍须有文件权限。
   保存的流程见 [14.8 文档与文件](/docs/code-plugins/files.md)。
+- **用户交给插件的文件。** 用户放到页面输入框或容器上的文件和 `winc/chooseFile` 中选中的文件，插件可以用 `winc/readFile` 读取恰好这些路径，
+  不需要文件权限，也不受范围限制。授权不覆盖写入、目录和同一目录下的其他文件，随进程结束而失效，每个进程最多保留 256 个路径，
+  见 [14.8 文档与文件](/docs/code-plugins/files.md)。
 - **.git 目录。** 经编辑器修改文件时，`.git` 目录内的文件不能被修改，见
   [14.9 编辑权限与差异](/docs/code-plugins/edit-permission.md)。
 
@@ -150,7 +153,7 @@ weight: 30
 | 窗口  | 方法                                                                                          | 无效时                                                       |
 | ----- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
 | 5 秒  | `winc/openUrl`、`winc/openFile`（通知）                                                       | 不执行，在输出记录写「已忽略一条消息：…只在点击插件、运行动作或打开其页面之后的 5 秒内有效，且只能用一次」，计入无效消息 |
-| 5 秒  | `winc/showPick`、`winc/showInput`                                                             | 应答错误码 `-32008`，不抢占焦点                              |
+| 5 秒  | `winc/showPick`、`winc/showInput`、`winc/chooseFile`                                          | 应答错误码 `-32008`，不抢占焦点                              |
 | 5 秒  | `winc/showDiff`，仅在打开新标签或改变所比较的文件时                                           | 应答错误码 `-32009`。用 `id` 更新已打开的差异标签，并且比较的文件没有改变时不需要 |
 | 30 秒 | `winc/applyEdit`，以及经 `winc/lspRequest` 转发的 `workspace/executeCommand`                  | 应答错误码 `-32004`，说明为「修改只在点击插件、运行动作或打开其页面之后的 30 秒内有效，且只能用一次」 |
 
@@ -172,7 +175,7 @@ weight: 30
 | `winc/openFile`                                                       | `file`，另需 5 秒用户操作                                                            |
 | `winc/openUrl`                                                        | 5 秒用户操作，地址只接受 `http`、`https`、`mailto`                                   |
 | `winc/showDiff`                                                       | 两侧只要有文件，就需要 `file`，两侧都是文本时不需要，另需 5 秒用户操作               |
-| `winc/showPick`、`winc/showInput`                                     | 5 秒用户操作                                                                         |
+| `winc/showPick`、`winc/showInput`、`winc/chooseFile`                  | 5 秒用户操作，选中的文件由用户授权读取，不需要 `file`                                |
 | `winc/lspServers`、`winc/lspRequest`                                  | 文档须已被进程跟踪，`workspace/executeCommand` 另需 30 秒用户操作                    |
 | `winc/render`、`winc/update`、`winc/notify`、`winc/setStatus`、`winc/setColors` 等 | 不需要权限                                                              |
 
