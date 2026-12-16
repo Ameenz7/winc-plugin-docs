@@ -1,13 +1,15 @@
 ---
-title: "5.1 主题"
+title: "主题"
 weight: 10
+aliases:
+  - "/docs/contributions/theme/"
 ---
 
 `themes` 是主题文件路径的数组，路径相对于插件目录。
 
 ## 主题文件格式
 
-主题文件与「设置 → 外观」中「新建主题」生成的用户主题文件格式相同：
+主题文件与「设置 → 外观」中「新建主题」生成的用户主题文件格式相同。
 
 | 字段        | 类型   | 说明                                             |
 | ----------- | ------ | ------------------------------------------------ |
@@ -15,7 +17,7 @@ weight: 10
 | `base`      | 字符串 | 继承的内置主题标识。省略时使用同一外观的默认主题 |
 | `dark`      | 布尔   | 是否为深色主题。省略时与 `base` 一致             |
 | `tintedTab` | 布尔   | 标签页是否着色                                   |
-| `colors`    | 对象   | 颜色，键见附录 13.3                              |
+| `colors`    | 对象   | 颜色，键见[标识一览](/docs/reference/identifiers.md#主题颜色键) |
 
 颜色写作 `#RRGGBB` 或 `#RGB`。未写出的颜色取自 `base`。无法识别的键或颜色作为问题报告，
 主题的其余部分照常生效。
@@ -29,21 +31,21 @@ weight: 10
 
 ## 最小示例
 
-`plugin.json`：
+清单 `plugin.json` 如下。
 
 ```jsonc
 {
   "id": "acme.themes",
   "name": "Acme Themes",
   "version": "1.0.0",
-  "winc": ">=0.2.441",
+  "winc": ">=0.3.601",
   "contributes": {
     "themes": ["themes/dusk.json"]
   }
 }
 ```
 
-`themes/dusk.json`：
+主题文件 `themes/dusk.json` 如下。
 
 ```jsonc
 {
@@ -56,6 +58,6 @@ weight: 10
 }
 ```
 
-开启插件并在「设置 → 外观」的深色主题中选择 Dusk 后，强调色与关键字、字符串的颜色取自主题文件，其余颜色取自 `winc-night`：
+开启插件并在「设置 → 外观」的深色主题中选择 Dusk 后，强调色与关键字、字符串的颜色取自主题文件，其余颜色取自 `winc-night`。
 
 ![Dusk 主题](/images/g51-theme-dusk.png)

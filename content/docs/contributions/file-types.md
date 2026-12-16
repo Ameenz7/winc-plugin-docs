@@ -1,5 +1,5 @@
 ---
-title: "5.2 文件类型"
+title: "文件类型"
 weight: 20
 ---
 
@@ -10,7 +10,7 @@ weight: 20
 | `language`   | 字符串     | 是   | 内置语言或插件定义的语言的标识 |
 | `extensions` | 字符串数组 | 否   | 扩展名，不含开头的点号，可以含多段 |
 | `fileNames`  | 字符串数组 | 否   | 完整文件名                     |
-| `editor`     | 对象       | 否   | 该语言的编辑器默认值，见 [5.3 节](/docs/contributions/language-definitions.md)「编辑器默认值」 |
+| `editor`     | 对象       | 否   | 该语言的编辑器默认值，见[语言定义](/docs/contributions/language-definitions.md#编辑器默认值) |
 
 - 扩展名不含 `/`，不以 `.` 开头或结尾，比较时不区分大小写。可以含多段，例如 `blade.php`、`d.ts`，
   各段以 `.` 分隔且不能为空，空段、开头和结尾的 `.` 使条目无效。
@@ -21,7 +21,7 @@ weight: 20
 
 ## 识别顺序
 
-打开文件时，Winc 按以下顺序确定语言，取第一个结果：
+打开文件时，Winc 按以下顺序确定语言，取第一个结果。
 
 1. 用户设置 `editor.extensionLanguages` 中的扩展名。
 2. 插件声明的完整文件名。
@@ -42,7 +42,7 @@ weight: 20
   "id": "acme.zon",
   "name": "ZON files",
   "version": "1.0.0",
-  "winc": ">=0.2.441",
+  "winc": ">=0.3.601",
   "contributes": {
     "languages": [
       { "language": "zig", "extensions": ["zon"], "fileNames": ["build.zig.zon"] }
@@ -51,6 +51,6 @@ weight: 20
 }
 ```
 
-`build.zig.zon` 按 Zig 识别并着色，状态栏显示 Zig：
+`build.zig.zon` 按 Zig 识别并着色，状态栏显示 Zig。
 
 ![build.zig.zon 按 Zig 识别](/images/g52-zon-as-zig.png)

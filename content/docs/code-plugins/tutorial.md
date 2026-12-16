@@ -1,23 +1,23 @@
 ---
-title: "14.13 教程"
-weight: 130
+title: "教程"
+weight: 20
 ---
 
-本节从头做一个小插件「心情记录」。它有一个页面，页面上有一个选择框和一个「保存」按钮，选择框的值来自项目文件夹中的
+本页从头做一个小插件「心情记录」。它有一个页面，页面上有一个选择框和一个「保存」按钮，选择框的值来自项目文件夹中的
 `mood.txt`，点击「保存」把当前选择写回这个文件。插件用到清单、`file` 权限、页面、节点、`winc/readFile`、`winc/writeFile`
 以及页面事件，覆盖了写一个代码插件的基本流程。
 
 插件用 Rust 和共享库 `winc-plugin` 写成，随后给出不依赖这个库的 Python 版本，并列出两者实际收发的原始 JSON 消息，
-便于用其他语言实现。本节的两个版本都已在模拟 Winc 的脚本下运行验证，消息交换与下文一致。
+便于用其他语言实现。本页的两个版本都已在模拟 Winc 的脚本下运行验证，消息交换与下文一致。
 
 ## 准备
 
-- Winc 的版本须包含代码插件，见 [14.1 概述](/docs/code-plugins/overview.md)。
+- Winc 的版本须包含代码插件，见[代码插件概述](/docs/code-plugins/overview.md)。
 - Rust 版本需要 Rust 工具链（edition 2024）。共享库 `winc-plugin` 在官方插件仓库 DEEIX-AI/winc-plugins 的
-  `crates/winc-plugin` 中，见 [14.12 本地化、图标与打包](/docs/code-plugins/packaging.md)。下文用路径依赖引用它，需要时把仓库克隆到本机。
+  `crates/winc-plugin` 中，见[本地化、图标与打包](/docs/code-plugins/packaging.md)。下文用路径依赖引用它，需要时把仓库克隆到本机。
 - Python 版本只需要 Python 3。
 
-插件目录如下，本节逐个写出其中的文件：
+插件目录如下，下面逐个写出其中的文件。
 
 ```text
 acme.mood-note/
@@ -30,10 +30,10 @@ acme.mood-note/
     └── main.rs
 ```
 
-## 第一步：语言文件
+## 第一步，语言文件
 
 页面上的文字和插件的名称都放进语言文件。清单用 `%键%` 引用，进程用同一批文件取得界面文字，见
-[14.12 本地化、图标与打包](/docs/code-plugins/packaging.md)。`locales/zh-CN.json`：
+[本地化、图标与打包](/docs/code-plugins/packaging.md)。`locales/zh-CN.json` 如下。
 
 ```json
 {
@@ -53,7 +53,7 @@ acme.mood-note/
 }
 ```
 
-`locales/en-US.json` 的键相同，值为英文：
+`locales/en-US.json` 的键相同，值为英文。
 
 ```json
 {
@@ -75,9 +75,9 @@ acme.mood-note/
 
 `error` 一项是进程回答 Winc 的请求失败时附带的说明。其余的键在下文使用。
 
-## 第二步：清单
+## 第二步，清单
 
-`plugin.json`：
+`plugin.json` 如下。
 
 ```jsonc
 {
@@ -114,19 +114,19 @@ acme.mood-note/
 }
 ```
 
-逐项说明：
+逐项说明如下。
 
 - `permissions` 中的两个 `process` 权限覆盖 `main.command` 启动的程序，一个给 macOS 和 Linux，一个给 Windows。没有被覆盖的程序不能启动，
-  见 [14.3 权限与批准](/docs/code-plugins/permissions.md)。`"file"` 允许插件读写当前文件夹内的文件，下文的 `winc/readFile` 与
+  见[代码插件的权限](/docs/code-plugins/permissions.md)。`"file"` 允许插件读写当前文件夹内的文件，下文的 `winc/readFile` 与
   `winc/writeFile` 需要它。
 - `main.command` 按系统给出程序的路径，`${plugin:dir}` 是插件目录。这里直接指向 `cargo build --release` 的产物，开发时不必复制文件。
-  发布时改为预编译程序，见本节末尾。
-- `contributes.pages` 声明页面 `mood`，默认放在编辑器标签页中，见 [14.2 清单](/docs/code-plugins/manifest.md)。
+  发布时改为预编译程序，见本页末尾。
+- `contributes.pages` 声明页面 `mood`，默认放在编辑器标签页中，见[代码插件的清单](/docs/code-plugins/manifest.md)。
 - 按钮的 `command` 是 `page:<插件标识>.<页面标识>`，点击后打开这个页面。`where: "tabBar"` 把按钮放在标签栏。
 
-## 第三步：进程
+## 第三步，进程
 
-`Cargo.toml`：
+`Cargo.toml` 如下。
 
 ```toml
 [package]
@@ -140,7 +140,7 @@ serde_json = "1"
 winc-plugin = { path = "../winc-plugins/crates/winc-plugin" }
 ```
 
-路径按你克隆仓库的位置调整。`src/main.rs`：
+路径按你克隆仓库的位置调整。`src/main.rs` 如下。
 
 ```rust
 use std::path::PathBuf;
@@ -295,34 +295,34 @@ fn main() {
 }
 ```
 
-要点：
+要点如下。
 
 - `serve(messages, handler)` 在标准输入输出上按 `Content-Length` 帧收发消息，直到收到 `winc/exit` 或输入结束。`Handler` 的 `notify`
   收到 Winc 发来的通知，`request` 收到 Winc 发来的请求。本插件没有 Winc 会发来的请求，一律回答「方法不存在」（`-32601`）。
 - `winc/initialize` 的 `workspace` 是窗口打开的文件夹 `{path, remote}`，没有打开文件夹时为 `null`。文件夹变化时 Winc 发出
   `winc/workspaceChanged`，参数就是新的工作区，也可能是 `null`。远端项目的 `remote` 不为空，本插件只处理本机文件夹，
-  见 [14.8 文档与文件](/docs/code-plugins/files.md)。
+  见[读写文件](/docs/code-plugins/files.md)。
 - `winc/pageOpened` 带有标签编号 `tab`。同一个页面可以有多个标签，所以每次 `winc/render` 和 `winc/update` 都带上 `tab`，见
-  [14.6 页面](/docs/code-plugins/pages.md)。
+  [渲染与局部更新](/docs/code-plugins/rendering.md)。
 - `host.request` 发出请求并等待应答，读取线程在另一个线程上接收应答，所以在通知处理函数里等待是安全的，等待期间到达的通知排队。
   `winc/readFile` 在文件不存在时返回错误，这里把错误当作「还没有记录」，选择框保持第一项。
 - 选择框改变时 Winc 发出 `winc/change`，`property` 为 `value`，`value` 是选项的序号。整页重新渲染会把选择框恢复为渲染中给出的
-  `value`，所以进程把当前序号记在自己的状态里，每次渲染都带上它，见 [14.6 页面](/docs/code-plugins/pages.md)。
+  `value`，所以进程把当前序号记在自己的状态里，每次渲染都带上它，见[渲染与局部更新](/docs/code-plugins/rendering.md)。
 - 点击「保存」时只更新 `status` 节点，用 `winc/update` 按 `id` 替换，不重发整个页面。不带 `edit` 权限、只带 `text` 的
-  `winc/writeFile` 直接写磁盘，应答 `{"written": true}`，见 [14.9 编辑权限与差异](/docs/code-plugins/edit-permission.md) 对另一种行为的说明。
+  `winc/writeFile` 直接写磁盘，应答 `{"written": true}`，见[编辑权限与差异](/docs/code-plugins/edit-permission.md) 对另一种行为的说明。
 
-## 第四步：构建并加载
+## 第四步，构建并加载
 
 1. 在插件目录运行 `cargo build --release`。
-2. 在 Winc 的「设置 → 插件」中选择「加载开发插件」，选择 `acme.mood-note` 目录，见 [10.1 节](/docs/develop.md#101-登记)。
+2. 在 Winc 的「设置 → 插件」中选择「加载开发插件」，选择 `acme.mood-note` 目录，见[开发插件](/docs/usage/dev-plugins.md#登记)。
    也可以先运行 `winc plugin check` 检查清单，它会指出没有被权限覆盖的程序、写错的页面标识等，见
-   [14.2 清单](/docs/code-plugins/manifest.md) 的「校验与错误」。
-3. 开启插件，在批准对话框中核对要启动的程序和「读写工作区目录内的文件」，确认。批准流程见 [7.3 节](/docs/enable-approve.md#73-批准)。
+   [校验与错误](/docs/code-plugins/manifest.md#校验与错误)。
+3. 开启插件，在批准对话框中核对要启动的程序和「读写工作区目录内的文件」，确认。批准流程见[启用与批准](/docs/usage/enable-approve.md#批准)。
 4. 打开一个文件夹，点击标签栏上的按钮，或在命令面板中执行页面的打开命令。页面显示选择框和按钮。选「低落」，点击「保存」，
    文件夹中出现 `mood.txt`，页面显示「已保存到 mood.txt」。关闭再打开页面，选择框回到「低落」。
 
 修改了 `src/main.rs` 之后重新构建，再重新启动进程，因为 Winc 只比较启动命令和权限，不监视程序文件。重新启动的三个入口见
-[14.4 进程的生命周期](/docs/code-plugins/lifecycle.md)。只修改 `plugin.json` 或语言文件时，Winc 自动重新读取。
+[进程的生命周期](/docs/code-plugins/lifecycle.md)。只修改 `plugin.json` 或语言文件时，Winc 自动重新读取。
 
 ## 消息的实际交换
 
@@ -348,21 +348,21 @@ fn main() {
 
 为了排版，上面的 `winc/render` 分成了几行，真实的帧是一行 JSON。`winc/initialize` 的 `capabilities` 省略。
 `winc/readFile` 的错误应答在文件不存在时由 Winc 返回，这里的 `-32007` 是读取失败的错误码，说明文字以 Winc 的语言为准。
-错误码和限额见 [14.5 协议](/docs/code-plugins/protocol.md)。
+错误码和限额见[协议](/docs/code-plugins/protocol.md)。
 
 ## 用 Python 写同一个插件
 
 协议只要求标准输入输出上的 JSON-RPC，任何语言都能实现。下面是不使用任何库的 Python 版本。它的 `request` 函数发出请求后继续读取，
 直到收到同一个 `id` 的应答，其间到达的其他消息放入队列，稍后按顺序处理。
 
-清单中把 `permissions` 与 `main` 换成：
+清单中把 `permissions` 与 `main` 换成下面的写法。
 
 ```jsonc
 "permissions": [{ "kind": "process", "command": "python3" }, "file"],
 "main": { "command": "python3 ${plugin:dir}/main.py" }
 ```
 
-`main.py`（页面文字直接写在脚本里，没有使用语言文件）：
+`main.py`（页面文字直接写在脚本里，没有使用语言文件）如下。
 
 ```python
 import json
@@ -485,20 +485,20 @@ while True:
     handle(message)
 ```
 
-用其他语言实现时需要注意的几点：
+用其他语言实现时需要注意的几点如下。
 
 - 帧头只需要 `Content-Length`，值是正文的字节数而不是字符数。输出的每条消息都要带 `"jsonrpc": "2.0"`。
-- 通知没有 `id`，不需要应答。Winc 发出的请求带 `id`，必须应答，成功用 `result`，失败用 `error`，见 [14.5 协议](/docs/code-plugins/protocol.md)。
+- 通知没有 `id`，不需要应答。Winc 发出的请求带 `id`，必须应答，成功用 `result`，失败用 `error`，见[协议](/docs/code-plugins/protocol.md)。
 - 向 Winc 发请求时 `id` 用整数，应答里的 `id` 与之相同，应答没有 `method` 字段。
-- 读标准输入的循环不能因为在等某个应答而停止处理其余消息，否则 Winc 的写入队列写满后会停止进程，见 [14.4 进程的生命周期](/docs/code-plugins/lifecycle.md)。
+- 读标准输入的循环不能因为在等某个应答而停止处理其余消息，否则 Winc 的写入队列写满后会停止进程，见[进程的生命周期](/docs/code-plugins/lifecycle.md)。
 - 标准输出只能写协议帧。调试信息写到标准错误，它会出现在插件的输出记录中。
 
 ## 下一步
 
-- 想让页面成为某类文件的打开方式，在页面声明中加 `opens`，见 [14.6 页面](/docs/code-plugins/pages.md)。这时每个文件有自己的标签，
-  进程用 `tab` 读取这个文件，见 [14.8 文档与文件](/docs/code-plugins/files.md)。
-- 想读写编辑器里的文本，或让用户审阅修改，见 [14.8 文档与文件](/docs/code-plugins/files.md) 与 [14.9 编辑权限与差异](/docs/code-plugins/edit-permission.md)。
-- 想使用更多的节点，见 [14.7 页面节点](/docs/code-plugins/nodes.md)。
+- 想让页面成为某类文件的打开方式，在页面声明中加 `opens`，见[页面](/docs/code-plugins/pages.md)。这时每个文件有自己的标签，
+  进程用 `tab` 读取这个文件，见[文件页面](/docs/code-plugins/file-pages.md#读取自己的文件)。
+- 想读写编辑器里的文本，或让用户审阅修改，见[文本文档](/docs/code-plugins/documents.md) 与[编辑权限与差异](/docs/code-plugins/edit-permission.md)。
+- 想使用更多的节点，见[页面节点](/docs/code-plugins/nodes.md)。
 - 发布时把程序编译到各个系统，在清单的 `main.binaries` 中写下载地址、SHA-256 和大小，`main.command` 指向 `${plugin:dir}/.winc-bin/` 中的程序，
-  见 [14.12 本地化、图标与打包](/docs/code-plugins/packaging.md)。
-- 开发中遇到的问题见 [14.14 开发与排错](/docs/code-plugins/troubleshooting.md)。
+  见[本地化、图标与打包](/docs/code-plugins/packaging.md)。
+- 开发中遇到的问题见[开发与排错](/docs/code-plugins/troubleshooting.md)。

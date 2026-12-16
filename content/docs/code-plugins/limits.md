@@ -1,13 +1,15 @@
 ---
-title: "14.5.1 协议限额"
-weight: 51
+title: "协议限额"
+weight: 70
+aliases:
+  - "/docs/code-plugins/protocol-reference/"
 ---
 
-`winc/initialize` 的 `capabilities.limits` 把这个版本的 Winc 使用的各项限额告知插件进程，见 [14.5 协议](/docs/code-plugins/protocol.md)。本页逐项列出每个键的值、单位和含义。数值取自 Winc 中各读取器和运行时的实际常量，没有写进 `limits` 的限制不在本页。
+`winc/initialize` 的 `capabilities.limits` 把这个版本的 Winc 使用的各项限额告知插件进程，见[协议](/docs/code-plugins/protocol.md)。本页逐项列出每个键的值、单位和含义。数值取自 Winc 中各读取器和运行时的实际常量，没有写进 `limits` 的限制不在本页。
 
 - 插件应当在运行时读取 `limits`，而不是把这些数字写死在代码里。新版本的 Winc 可以调整其中的值。
 - 单位按键名或下表的「值」一列标明。以 `Seconds` 结尾的键是秒，以 `Ms` 结尾的键是毫秒，以 `Bytes` 结尾的键是字节。文字长度没有特别说明时按字符计，不按字节计。
-- 达到限额时的处理因项目而异：多数页面和节点的限制把超出的部分丢弃并写入输出记录，请求的限制返回错误码，见 [14.5 协议](/docs/code-plugins/protocol.md) 的「Winc 返回的错误码」。
+- **达到限额时的处理因项目而异。** 多数页面和节点的限制把超出的部分丢弃并写入输出记录，请求的限制返回错误码，见[Winc 返回的错误码](/docs/code-plugins/protocol.md#winc-返回的错误码)。
 - 以 MiB 表示的值是 1048576 字节的倍数，KiB 是 1024 字节的倍数。
 
 ## 消息与标识
@@ -41,13 +43,13 @@ weight: 51
 | `nodes`            | 4096 个                    | 一个页面保留的节点数                                                                                   |
 | `scannedNodes`     | 16384 个                   | 一条消息中最多检查的节点数，无效节点和嵌套的节点也计入                                                 |
 | `depth`            | 8 层                       | 节点的嵌套层数                                                                                         |
-| `controls`         | 4096 个                    | 一个页面的控件数：按钮、输入框、可编辑代码框、复选框、选择、滑块、播放控件、带 `id` 的链接、标签组、动画和可点击的容器 |
+| `controls`         | 4096 个                    | 一个页面的控件数，包括按钮、输入框、可编辑代码框、复选框、选择、滑块、播放控件、带 `id` 的链接、标签组、动画和可点击的容器 |
 | `inputs`           | 64 个                      | 一个页面的普通输入框数                                                                                 |
 | `codeInputs`       | 1024 个                    | 一个页面的可编辑代码框数                                                                               |
 | `declaredKeys`     | 16 个                      | 一个输入框的 `keys` 最多声明的按键数                                                                   |
 | `playTimers`       | 4096 个                    | 一个窗口同时播放的播放控件数，含隐藏的标签                                                             |
 
-节点各字段的详细规则见 [14.7 页面节点](/docs/code-plugins/nodes.md)。
+节点各字段的详细规则见[页面节点](/docs/code-plugins/nodes.md)。
 
 ## 节点与文字
 
