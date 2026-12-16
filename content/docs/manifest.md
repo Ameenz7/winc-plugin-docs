@@ -12,7 +12,7 @@ weight: 30
 
 ```jsonc
 {
-  "$schema": "https://niox1337.github.io/winc-plugin-docs/schema/plugin.schema.json",
+  "$schema": "https://winc.si/schema/plugin.schema.json",
   "id": "acme.zig",
   "name": "Zig tools",
   "version": "1.2.0",
@@ -22,6 +22,7 @@ weight: 30
   "platforms": ["macos", "linux", "windows"],
   "requires": [],
   "problemPatterns": {},
+  "main": {},
   "contributes": {
     "themes": [],
     "languages": [],
@@ -36,7 +37,8 @@ weight: 30
     "buttons": [],
     "settings": [],
     "inputs": [],
-    "dialogs": []
+    "dialogs": [],
+    "pages": []
   }
 }
 ```
@@ -53,7 +55,8 @@ weight: 30
 | `platforms`   | 数组   | 否   | 支持的系统，见 [3.7 节](/docs/manifest.md#37-platforms) |
 | `requires`    | 数组   | 否   | 插件需要的程序，见 [3.12 节](/docs/manifest.md#312-requires) |
 | `problemPatterns` | 对象 | 否 | 命名的问题模式，供命令按名称引用，见 [5.8 节](/docs/contributions/commands.md#命名的模式) |
-| `contributes` | 对象   | 否   | 各项用法，见[第 5 节](/docs/contributions/_index.md)   |
+| `main`        | 对象   | 否   | 代码插件的进程，见 [14.2 清单](/docs/code-plugins/manifest.md) |
+| `contributes` | 对象   | 否   | 各项用法，见[第 5 节](/docs/contributions/_index.md)，代码插件还可以声明 `pages` |
 
 ## 3.3 `id`
 
@@ -155,6 +158,8 @@ weight: 30
 `contributes` 为对象，其中每个字段是一个数组，对应一类用法。未知的字段名作为问题报告，
 不影响其他字段。清单顶层的未知字段同样被忽略并报告。为与后续版本兼容，清单中不应加入自定义字段。
 
+`contributes.pages` 声明代码插件的页面，只在清单有有效的 `main` 时生效，见[第 14 节](/docs/code-plugins/_index.md)。
+
 ## 3.9 校验与错误处理
 
 校验分为两级，单项错误不影响插件的其余部分。
@@ -167,6 +172,7 @@ weight: 30
 - `permissions` 不是数组，或含有无法识别的权限。
 - `platforms` 写法有误。
 - 另一个已安装插件使用相同标识。按目录排序在后的插件报告此错误。
+- `plugin.json` 超过 1 MiB。此时不读取，提示「plugin.json 超过 1 MiB，无法读取。」。
 
 **条目级问题。** 出现以下情况时，只丢弃有问题的条目，问题列于插件页面中该插件的详细信息内：
 
@@ -235,6 +241,7 @@ commands[1]（test）：「env.PYTHON」引用的设置 "interpreter" 有错误�
 | `commands`           | `title`、`confirm`，`requires` 中的 `message`               |
 | `menus`、`buttons`   | `title`                                                     |
 | `dialogs`            | `title`、`description`，按钮行的 `title`、`description`、`label`，底部按钮的 `title` |
+| `pages`              | `title`，见 [14.12 节](/docs/code-plugins/packaging.md)        |
 
 标识、命令、参数、路径、`when`、`options` 的值和默认值等其他字段不翻译，其中的 `%...%` 按普通文字处理。
 
@@ -245,7 +252,7 @@ commands[1]（test）：「env.PYTHON」引用的设置 "interpreter" 有错误�
 1. 与界面语言完全相同的文件，例如 `zh-CN.json`。
 2. 只有语言部分的文件，例如 `zh.json`，然后是同一语言的其他文件：先取文字相同的，再取地区相同的，
    其余按语言标记的顺序。中文的语言标记没有写出文字时，`zh-TW`、`zh-HK` 和 `zh-MO` 按繁体处理，其他按
-   简体处理，因此界面为 `zh-CN` 时 `zh-Hans.json` 先于 `zh-TW.json`。
+   简体处理，因此界面为 `zh-CN` 时 `zh-Hans.json` 先于 `zh-TW.json`，界面为 `zh-Hant` 时繁体的 `zh-TW.json` 等先于简体的 `zh-CN.json`。
 3. `en-US.json`，然后是 `en.json`。
 
 所有文件中都没有该键时，字段显示 `%<键>%` 原文，插件页面中报告「缺少语言键：<键>」，每个键只报告一次。
@@ -320,7 +327,7 @@ commands[1]（test）：「env.PYTHON」引用的设置 "interpreter" 有错误�
 清单的结构以 JSON Schema（draft 2020-12）描述，地址为：
 
 ```text
-https://niox1337.github.io/winc-plugin-docs/schema/plugin.schema.json
+https://winc.si/schema/plugin.schema.json
 ```
 
 在清单顶层写入 `"$schema"` 指向该地址后，支持 JSON Schema 的编辑器可以校验清单并补全字段。Winc
@@ -353,7 +360,7 @@ Winc 自身也为清单提供检查与补全。名为 `plugin.json` 且满足以
 `requires` 声明插件需要的程序。用户运行命令时，Winc 先确认这些程序存在。有程序找不到时命令不运行，
 Winc 显示提示：消息写出插件名称、找不到的程序和没有运行的命令，下方是插件给出的说明，按钮「安装方法」
 在浏览器中打开插件给出的页面。程序来自有值的设置时，按钮改为「打开设置」，打开插件的设置页面并定位到
-该设置。Winc 只确认程序或文件存在，不运行它们。
+该设置。写了 `install` 的程序找不到时，提示中另有按钮「安装」，运行该命令，「安装方法」按钮仍在。程序来自有值的设置时按钮仍为「打开设置」。Winc 只确认程序或文件存在，不运行它们。
 
 | 字段       | 类型   | 必需 | 说明                                                                 |
 | ---------- | ------ | ---- | -------------------------------------------------------------------- |
@@ -361,13 +368,14 @@ Winc 显示提示：消息写出插件名称、找不到的程序和没有运行
 | `fallback` | 字符串或按系统取值的对象 | 否 | 引用的设置为空时查找的程序名，只能与引用设置的 `program` 一起使用，见下文「引用设置」 |
 | `message`  | 字符串 | 否   | 提示和插件页面中显示的说明，至多 500 个字符，可以写成 `%键%` 由语言文件翻译 |
 | `url`      | 字符串 | 否   | 安装或帮助页面的地址，须为带主机名的 `https://` 地址                 |
+| `install`  | 字符串 | 否   | 本插件中安装该程序的命令的标识，不含插件标识，见 [5.8 节](/docs/contributions/commands.md#安装命令) |
 
 - `requires` 至多 16 项，同一列表中 `program` 的写法不能重复。
 - 程序名的规则与[进程权限](/docs/permissions.md#41-进程权限)中的程序名相同。
 - 命令也可以写 `requires`，见 [5.8 节](/docs/contributions/commands.md#需要的程序)。命令实际需要的程序是清单顶层的列表加上
   命令自己的列表，命令写了与顶层相同的 `program` 时，以命令的这一项代替顶层的那一项。
 - 顶层写法有误的项被忽略并作为问题报告，其余各项照常生效。问题标在出错的字段上：未知的键、空的或无效的
-  `program`、不是 `https://` 的 `url`，以及重复的 `program`。`winc plugin check` 报告同样的问题。
+  `program`、不是 `https://` 的 `url`，以及重复的 `program`。`winc plugin check` 报告同样的问题。`install` 写的不是本插件的命令标识时，这一项同样无效并作为问题报告。
 
 ### 何时查找
 
@@ -473,6 +481,7 @@ Winc 显示提示：消息写出插件名称、找不到的程序和没有运行
 
 - 未找到和无法查找的行在下方显示说明。写了 `url` 的行带有「安装方法…」链接，点击后在浏览器中打开。
   已找到和正在查找的行不显示说明和链接。
+- 写了 `install` 的行在「安装方法…」旁带有「安装」，点击后运行该命令。
 - 引用设置的行注明来源。设置有值时写作「来自设置「Python 解释器」」，设置为空而查找 `fallback` 时写作
   「Python 解释器：自动（python3）」。
 
