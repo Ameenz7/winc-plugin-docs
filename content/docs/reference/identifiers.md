@@ -1,22 +1,31 @@
 ---
-title: "15. 附录"
-weight: 150
+title: "标识一览"
+weight: 20
+aliases:
+  - "/docs/appendix/"
 ---
 
-## 15.1 内置语言标识
+本页列出清单中会用到的各类内置标识，以及 Winc 中与插件有关的配置项。清单自身的字段见
+[清单字段一览](/docs/reference/manifest-fields.md)。
+
+## 内置语言标识
 
 ```text
-arkts astro batch c clojure cmake common-lisp cpp csharp css csv dart diff dockerfile
-dotenv elixir erlang fish fsharp go graphql groovy haskell hcl html http ignore ini jai
-java javascript json julia kotlin latex less liquid log lua makefile markdown matlab
-mermaid nix nunjucks objective-c objective-cpp ocaml perl php powershell properties
-protobuf python r ruby rust sass scala scss shell sql svelte svg swift toml tsv tsx
-typescript typst vue wxml wxs wxss xml yaml zig
+ada antlr apache arkts asciidoc asl assembly astro awk batch c caddy cangjie clojure
+cmake codeowners common-lisp cpp csharp css csv cue d dart device-tree diff dockerfile
+dotenv elixir elm erlang fish fortran fsharp gdscript gitattributes gleam glsl go
+graphql groovy handlebars haskell hcl hlsl html http ignore ini jai java javascript
+jinja jq json julia justfile kdl kotlin latex lean less liquid llvm log lua makefile
+markdown matlab mdx mermaid meson moonbit nginx nim nix nunjucks nushell objective-c
+objective-cpp ocaml odin pascal perl php powershell prisma prolog properties protobuf
+python r restructuredtext ruby rust sass scala scheme scss shell solidity sparql sql
+svelte svg swift tcl thrift toml tsv tsx typescript typst vala vb verilog vhdl vim vue
+wat wgsl wxml wxs wxss xml yaml zig
 ```
 
 完整列表以所用 Winc 版本状态栏中的语言列表为准。语言标识区分大小写。
 
-## 15.2 常用内置命令标识
+## 常用内置命令标识
 
 | 类别       | 标识                                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------------- |
@@ -34,7 +43,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 
 完整列表见「设置 → 快捷键」。
 
-## 15.3 主题颜色键
+## 主题颜色键
 
 | 位置            | 键                                                                                                                                                                            |
 | --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -47,7 +56,7 @@ typescript typst vue wxml wxs wxss xml yaml zig
 内置主题标识包括 `winc-day`、`winc-paper`、`sky`、`paper`、`vermilion`、`mist`、`veil-snow`、
 `veil-linen`、`winc-night` 等，完整列表以「设置 → 外观」为准。
 
-## 15.4 相关配置项
+## 相关配置项
 
 | 文件                     | 配置项             | 说明                         |
 | ------------------------ | ------------------ | ---------------------------- |
@@ -57,56 +66,8 @@ typescript typst vue wxml wxs wxss xml yaml zig
 | 用户 `config.json`       | `plugins.dev`      | 开发插件目录的路径列表       |
 | 用户 `config.json`       | `plugins.checkUpdates` | 是否检查从 Git 安装的插件的更新，默认为 `true` |
 | `state.json`             | `approvedPlugins`  | 批准记录，由 Winc 维护       |
+| `state.json`             | `pluginSources`    | 从 Git 安装的插件的仓库地址与提交号，由 Winc 维护 |
 | `state.json`             | `pluginInputs`     | 按项目记住的运行时输入值     |
 | `state.json`             | `pluginUpdates`    | 更新检查的时刻与结果，由 Winc 维护 |
 | 项目 `.winc/config.json` | `plugins.active`   | 按项目启用或关闭插件         |
-| 系统凭据存储             | `Winc GitHub`      | 「GitHub 令牌」，见 [9.4 节](/docs/install.md#94-社区插件列表) |
-
-## 15.5 清单字段一览
-
-```text
-plugin.json
-├── $schema            字符串    可选   结构说明地址，读取时忽略
-├── id                 字符串    必需   小写字母、数字、. - _
-├── name               字符串    必需
-├── version            字符串    必需   语义化版本
-├── winc               字符串    必需   比较式，以逗号分隔
-├── description        字符串    可选
-├── permissions        数组      可选   "process" 或 { kind, command, args? }
-├── requires           数组      可选   { program, fallback?, message?, url?, install? }
-├── problemPatterns    对象      可选   名称到问题模式的映射
-├── main               对象      可选   代码插件的进程 { command, platforms?, documents?, completion?, binaries? }
-└── contributes        对象      可选
-    ├── themes             [路径]
-    ├── languages          [{ language, extensions?, fileNames?, editor? }]
-    │                      [{ id, name, extensions?, fileNames?, extends?, lineComments?, blockComments?,
-    │                         nestedComments?, indentUnit?, indentAfter?, singleQuotes?,
-    │                         backticks?, tripleQuotes?, surround?, nameChars?, grammar?, editor? }]
-    │                      editor: { tabWidth?, insertSpaces?, wordWrap?, rulers?, formatOnSave? }
-    ├── grammarFragments   [路径]
-    ├── languageServers    [{ language, command, args?, env?, localBin?, when? }]   启动程序
-    ├── formatters         [{ language, command, formatOnSave?, localBin?,     启动程序
-    │                         when? }]
-    ├── fixers             [{ language, command, localBin?, when? }]           启动程序
-    ├── snippets           [{ language, path }]
-    ├── keybindings        [{ key, command | snippet, language?, platforms?, when? }]
-    ├── commands           [{ id, title, command, shell?, args?, cwd?, env?, in,       启动程序
-    │                         stdin?, output?, save?, problemPattern?, runOnSave?,
-    │                         when?, confirm?, requires? }]
-    │                      command、args、cwd、env 可写成 { macos?, linux?, windows?, default? }
-    ├── menus              [{ command, where, title?, icon?, position?, when? }]
-    ├── buttons            [{ command, where, title, icon?, when? }]
-    ├── settings           [{ key, title, description?, type, default?, options?, optionLabels?,
-    │                         placeholder?, multiline?, extensions?, min?, max?, integer?,
-    │                         pattern?, patternMessage?, flag?, offFlag?, discover? }]
-    ├── inputs             [{ key, title, description?, type, default?, required?, remember?,
-    │                         placeholder?, min?, max?, integer?, pattern?, patternMessage?,
-    │                         options?, optionLabels?, extensions?, flag?, offFlag?, discover? }]
-    │                      discover: { files?, path?, command?, browse?, auto? }
-    ├── dialogs            [{ id, title, description?, fields?, footer?, platforms? }]
-    ├── fileIcons          [{ icon, extensions?, fileNames? }]   extensions 与 fileNames 至少一项
-    └── pages              [{ id, title, opens?, where?, preview?, icon? }]   代码插件的页面，需要 main
-                           fields: [key | { key, when? } | { title, label, command, when? }]
-when: { languages?, extensions?, fileNames?, projectFiles?, settings?, remote?, platforms?, values? }
-      values 只用于对话框行，languageServers、formatters、fixers 的 when 只用 settings
-```
+| 系统凭据存储             | `Winc GitHub`      | 「GitHub 令牌」，见[安装、更新与移除](/docs/usage/install.md#github-请求限额) |

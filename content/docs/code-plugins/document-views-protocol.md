@@ -1,17 +1,17 @@
 ---
-title: "14.10.1 文档视图的消息"
-weight: 101
+title: "文档视图的消息"
+weight: 140
 ---
 
-本页逐条说明文档视图使用的消息：布局、图块、文字层、批注、暂存保存、源位置映射、释放与取消。节点、协商、调度和预览页面见 [14.10 文档视图与预览](/docs/code-plugins/document-views.md)。
+本页逐条说明文档视图使用的消息，包括布局、图块、文字层、批注、暂存保存、源位置映射、释放与取消。节点、协商、调度和预览页面见[文档视图与预览](/docs/code-plugins/document-views.md)。
 
-约定：
+约定如下。
 
 - 示例中 `->` 表示 Winc 发给插件，`<-` 表示插件发给 Winc，`#` 后面是 JSON-RPC 请求的 id，通知没有 id。帧头和 `jsonrpc` 字段省略。
 - 页面从 0 开始编号。坐标原点在页面的左上角，`x` 向右增大，`y` 向下增大，单位是页面单位，单位的大小由插件自己决定，例如 PDF 使用磅。同一个视图内必须保持一致。
 - 文字偏移按 Unicode 标量计数，不是字节，也不是 UTF-16 单元。行号和列号从 1 开始。
 - 所有请求在 Winc 一侧使用正整数 id，插件应在应答中原样回送。应答要么含 `result`，要么含 `error`。
-- 错误的 `message` 会显示给用户。Winc 只对 `-32005` 和 `-32001` 做特殊处理，取消使用 `-32800`，其他错误码只决定是否成功。错误码的完整含义见 [14.5 协议](/docs/code-plugins/protocol.md)。
+- 错误的 `message` 会显示给用户。Winc 只对 `-32005` 和 `-32001` 做特殊处理，取消使用 `-32800`，其他错误码只决定是否成功。错误码的完整含义见[协议](/docs/code-plugins/protocol.md)。
 
 ## winc/viewLayout
 
@@ -28,7 +28,7 @@ weight: 101
 | `id` | 字符串 | `documentView` 节点的标识 |
 | `input` | 对象 | 输入，按 `kind` 分为三种 |
 
-`input` 的三种形式：
+`input` 的三种形式如下。
 
 | `kind` | 出现的页面 | 字段 |
 | --- | --- | --- |
@@ -36,7 +36,7 @@ weight: 101
 | `document` | 预览页面 | `document`、`revision` |
 | `generated` | 没有文件的标签页页面、侧栏页面、面板页面 | 无其他字段 |
 
-`file` 输入的字段：
+`file` 输入的字段如下。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -44,7 +44,7 @@ weight: 101
 | `remote` | 对象或 `null` | SSH 文件为 `{host, path}`，本机文件为 `null` |
 | `content` | 对象 | Winc 为这次请求准备的本机输入快照 |
 
-`content` 的字段：
+`content` 的字段如下。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ weight: 101
 - 插件只读取 `content.path`，并在应答之前读完。应答之后快照可能随时被删除。
 - `path` 和 `remote` 说明文件的位置，用于显示、保存和解析相对引用，排版本身不需要再读取原文件。SSH 文件的内容已经复制到本机，插件不需要访问远端。
 - 文件超过 256 MiB（`fileBytes`）时 Winc 不会发出请求，视图显示「无法打开文档视图。」。
-- `document` 输入没有文件内容，插件使用自己通过文档订阅同步的文本，`document` 与 `revision` 指明要排版的源文档版本，见 [14.10 文档视图与预览](/docs/code-plugins/document-views.md) 的预览页面一节。
+- `document` 输入没有文件内容，插件使用自己通过文档订阅同步的文本，`document` 与 `revision` 指明要排版的源文档版本，见[文档视图与预览](/docs/code-plugins/document-views.md) 的预览页面一节。
 
 ### 布局应答
 
@@ -69,7 +69,7 @@ weight: 101
 | `canUndo` | 布尔 | 可编辑时必需 | 是否可以撤销 |
 | `canRedo` | 布尔 | 可编辑时必需 | 是否可以重做 |
 
-`pages` 的每一项：
+`pages` 的每一项如下。
 
 | 字段 | 类型 | 必需 | 说明 |
 | --- | --- | --- | --- |
@@ -77,15 +77,15 @@ weight: 101
 | `height` | 数 | 是 | 页面高度，大于 0，不超过 1000000 |
 | `stamp` | 字符串 | 否 | 页面内容的标记，最多 64 个字符。预览页面可以用它让 Winc 在新旧快照之间重用图块和文字层 |
 
-`stamp` 的约定：在同一个预览视图内，标记与尺寸都相同的页面，承诺像素、文字、链接和链接目标完全相同。标记在两个快照中各自唯一时，页面换位后仍可以重用。标记重复时，只在页号不变且尺寸相同时才重用。缺少标记或标记超过 64 个字符时，不重用。
+`stamp` 的约定如下。在同一个预览视图内，标记与尺寸都相同的页面，承诺像素、文字、链接和链接目标完全相同。标记在两个快照中各自唯一时，页面换位后仍可以重用。标记重复时，只在页号不变且尺寸相同时才重用。缺少标记或标记超过 64 个字符时，不重用。
 
-可编辑布局的额外要求：
+可编辑布局的额外要求如下。
 
 - 视图必须属于文件页面，并且没有与它同时存在的另一个可编辑视图。预览页面和 `generated` 页面返回可编辑布局时，Winc 拒绝这个应答。
 - 节点声明了 `annotations` 但没有有效的 `tools` 时，布局即使返回 `readOnly` 为 `false` 也按只读处理。
 - 当文档没有未保存的修改时，Winc 把文档的版本对齐为布局中的 `version`。
 
-下面是只读布局和可编辑布局的例子，取自官方插件 pdfium：
+下面是只读布局和可编辑布局的例子，取自官方插件 pdfium。
 
 ```text
 -> winc/viewLayout #11 {"view":9,"snapshot":23,"page":"pdf","tab":42,"id":"output","input":{"kind":"file","path":"/work/report.pdf","remote":null,"content":{"token":61,"path":"/stage/input","remote":null,"bytes":8412}}}
@@ -95,7 +95,7 @@ weight: 101
 
 上面两条 `<- #11` 是同一个请求的两种可能的应答，实际只会发送其中一条。
 
-SSH 文件的请求把 `path` 换成 `null`，把 `remote` 换成对象：
+SSH 文件的请求把 `path` 换成 `null`，把 `remote` 换成对象。
 
 ```json
 {
@@ -108,7 +108,7 @@ SSH 文件的请求把 `path` 换成 `null`，把 `remote` 换成对象：
 
 ### 布局错误
 
-- 插件可以返回任意错误。`error.message` 显示在视图中，并作为错误通知弹出。预览页面改为显示错误条，并可以带有 `error.data.diagnostics`，字段见 [14.10 文档视图与预览](/docs/code-plugins/document-views.md) 的诊断一节。
+- 插件可以返回任意错误。`error.message` 显示在视图中，并作为错误通知弹出。预览页面改为显示错误条，并可以带有 `error.data.diagnostics`，字段见[文档视图与预览](/docs/code-plugins/document-views.md) 的诊断一节。
 - `-32005` 表示繁忙，Winc 稍后重试。`-32001` 表示超出限制，Winc 先释放同一个插件上可以释放的隐藏视图再重试，没有可释放的视图时错误信息保持显示。
 - 页数、尺寸、字段类型不符合上表时，应答作废，视图显示「无法打开文档视图。」。
 - 超时为 60 秒。
@@ -136,15 +136,15 @@ SSH 文件的请求把 `path` 换成 `null`，把 `remote` 换成对象：
 
 ### 像素格式
 
-两种传输格式使用同一种像素：非预乘的 RGBA8，每个像素 4 字节，行从上到下，每行从左到右，没有行填充。字节数必须恰好等于 `rect` 的宽乘高乘 4，不多不少。
+两种传输格式使用同一种像素，非预乘的 RGBA8，每个像素 4 字节，行从上到下，每行从左到右，没有行填充。字节数必须恰好等于 `rect` 的宽乘高乘 4，不多不少。
 
-`rgbaFile`：
+`rgbaFile` 如下。
 
 - `target.path` 是 Winc 创建的空文件，位于本机的私有目录中。插件原地填入像素，关闭文件，并在应答中回送令牌和字节数。
 - 应答为 `{token, bytes}`，`token` 必须等于请求中的令牌，`bytes` 必须等于图块的字节数。
 - 令牌只能使用一次。插件不得替换、重命名或删除该文件，也不得建立指向它的硬链接。Winc 在读取前后核对文件仍是同一个普通文件，长度和修改时间没有变化，不符时应答被拒绝。
 
-`rgbaBase64`：
+`rgbaBase64` 如下。
 
 - 请求中没有 `target`，应答为 `{data}`，`data` 是标准 base64 字符串，带 `=` 填充。
 - `data` 的长度必须等于 `ceil(字节数 / 3) × 4`，解码后的字节数必须等于图块的字节数。
@@ -160,14 +160,14 @@ SSH 文件的请求把 `path` 换成 `null`，把 `remote` 换成对象：
 
 ### SVG 请求
 
-节点的 `formats` 含 `svg` 并且被 Winc 采用时，Winc 对每个页面先发出一个整页的请求：
+节点的 `formats` 含 `svg` 并且被 Winc 采用时，Winc 对每个页面先发出一个整页的请求。
 
 ```text
 -> winc/viewTile #14 {"view":10,"snapshot":24,"index":0,"format":"svg"}
 <- #14 {"svg":"<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'><circle cx='10' cy='10' r='5'/></svg>"}
 ```
 
-请求中没有 `size`、`rect`、`scale`、`target`。对 SVG 的要求：
+请求中没有 `size`、`rect`、`scale`、`target`。对 SVG 的要求如下。
 
 - 整个应答的 JSON 不超过 1 MiB，解析后的图形不超过 2 MiB。
 - 只使用路径。文字必须先转成路径，不得使用 `text`、`style`、`image`、`filter`、`script`、`foreignObject`、`feImage` 元素。
@@ -178,7 +178,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 
 ## winc/viewLayer
 
-文字层和批注层使用同一个方法，由 `kind` 区分。批注层见 [批注](#批注)，本节说明文字层。
+文字层和批注层使用同一个方法，由 `kind` 区分。批注层见[批注](#批注)，本节说明文字层。
 
 ### 文字层请求
 
@@ -200,7 +200,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `runs` | 数组 | `geometry` 为 `true` 时必需 | 文字段的几何信息，可以是空数组 |
 | `links` | 数组 | 否 | 链接，`geometry` 为 `false` 时被忽略 |
 
-规则：
+规则如下。
 
 - 偏移都是从这一页的开头起算的 Unicode 标量数，区间左闭右开。
 - 一页最多 262144 字节的 UTF-8 文字（`pageTextBytes`），最多分 256 块。应答的 JSON 超过 524288 字节（`layerBytes`）时无效，需要分块返回。
@@ -208,7 +208,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 - 同一页的各块依次请求，Winc 在收到最后一块（`next` 为 `null`）之后才使用这一页。
 - Winc 在拼接各块之后把字簇对齐到字素边界，并合并重叠的范围。
 
-`runs` 的每一项描述一段方向和行相同的文字：
+`runs` 的每一项描述一段方向和行相同的文字。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -219,7 +219,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `quad` | 8 个数 | 整段文字的外框，四个点 `x0, y0, x1, y1, x2, y2, x3, y3`，按顺序围成四边形，单位是页面单位。包围盒的宽和高必须大于 0，每个数的绝对值不超过 2000000 |
 | `clusters` | 数组 | 字簇，依次覆盖整段文字 |
 
-字簇有两种写法：
+字簇有两种写法。
 
 | 写法 | 含义 |
 | --- | --- |
@@ -228,7 +228,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 
 字簇的 `end` 逐个增大，第一个字簇从段落的 `start` 开始，最后一个字簇的 `end` 必须恰好等于段落的 `end`。一页最多 65536 个字簇（`pageClusters`），超过时应答无效。
 
-`links` 的每一项：
+`links` 的每一项如下。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -240,25 +240,25 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | --- | --- | --- |
 | `url` | `url` | 提示用户确认后在浏览器中打开。只接受 `http`、`https`、`mailto`，不超过 2048 个字符，不含控制字符。不合格的链接被丢弃，不使整个应答失败 |
 | `page` | `position`，即 `{index, x, y}`，也可以把三个字段直接放在 `target` 中 | 滚动到该页的该位置。`index` 须小于页数 |
-| `id` | `id` | 向插件发出 `winc/click`，见 [14.10 文档视图与预览](/docs/code-plugins/document-views.md)。标识的规则同按钮标识，无效的被丢弃 |
+| `id` | `id` | 向插件发出 `winc/click`，见[文档视图与预览](/docs/code-plugins/document-views.md)。标识的规则同按钮标识，无效的被丢弃 |
 
 其他的 `kind` 被丢弃。一页最多 4096 个链接（`pageLinks`），超过时应答无效。
 
-完整的例子，页面上的文字 `fi` 是一个字簇，同时是一个链接：
+完整的例子，页面上的文字 `fi` 是一个字簇，同时是一个链接。
 
 ```text
 -> winc/viewLayer #15 {"view":9,"snapshot":23,"index":0,"kind":"text","start":0,"geometry":true}
 <- #15 {"start":0,"text":"fi","runs":[{"start":0,"end":2,"line":0,"level":0,"direction":"ltr","quad":[10,10,20,10,20,24,10,24],"clusters":[[2,[10,10,20,10,20,24,10,24]]]}],"links":[{"start":0,"end":2,"quad":[10,10,20,10,20,24,10,24],"target":{"kind":"url","url":"https://example.org/"}}],"next":null}
 ```
 
-没有几何的请求和应答：
+没有几何的请求和应答如下。
 
 ```text
 -> winc/viewLayer #16 {"view":9,"snapshot":23,"index":0,"kind":"text","start":0,"geometry":false}
 <- #16 {"start":0,"text":"fi","next":null}
 ```
 
-内部链接和标识链接的目标：
+内部链接和标识链接的目标如下。
 
 ```json
 {"kind": "page", "position": {"index": 0, "x": 10, "y": 20}}
@@ -287,20 +287,20 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `text` | 文本框，按 Ctrl 或 Command 加回车完成 | `color`、`fontSize`、`opacity` |
 | `eraser` | 擦除批注 | 无 |
 
-所有工具都可以带 `title` 和 `icon`。字段说明：
+所有工具都可以带 `title` 和 `icon`。字段说明如下。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `kind` | 字符串 | 必需，工具种类 |
 | `title` | 字符串 | 悬停提示，最多 128 个字符，覆盖默认标题 |
-| `icon` | 字符串 | 工具图标，写法同页面按钮的 `icon`，见 [14.7 页面节点](/docs/code-plugins/nodes.md)。无效时使用默认图标 |
+| `icon` | 字符串 | 工具图标，写法同页面按钮的 `icon`，见[页面节点](/docs/code-plugins/nodes.md)。无效时使用默认图标 |
 | `color` | 字符串 | 初始颜色，`#rrggbb`，十六进制不区分大小写 |
 | `width` | 数 | 线宽，0.25 到 200，单位是页面单位 |
 | `fontSize` | 数 | 只用于 `text`，4 到 512，单位是页面单位 |
 | `opacity` | 数 | 不透明度，0 到 1 |
 | `pressure` | 布尔 | 是否记录笔压，只对 `pen` 和 `highlighter` 有效 |
 
-缺省的取值：
+缺省的取值如下。
 
 | 工具 | `color` | `width` 或 `fontSize` | `opacity` | `pressure` |
 | --- | --- | --- | --- | --- |
@@ -328,7 +328,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `rect` | `rectangle`、`ellipse`、`text` | `[x, y, 宽, 高]` | 椭圆使用外接矩形。宽和高不小于 0.001，且 `x` 加宽、`y` 加高不超出页面 |
 | `text` | `text` | 字符串 | 1 到 10000 个字符，不含 NUL，可以有换行 |
 
-笔压：Winc 把绘制的笔压舍入到十分位，最小为 0.1。发给插件的采样保留原始的数值。
+Winc 把绘制的笔压舍入到十分位，最小为 0.1。发给插件的采样保留原始的数值。
 
 ```json
 [
@@ -343,7 +343,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 
 ### 批注层的读取
 
-可见的页面需要时，Winc 对每页分块读取已有的批注对象：
+可见的页面需要时，Winc 对每页分块读取已有的批注对象。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -353,7 +353,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `kind` | 字符串 | `"objects"` |
 | `start` | 整数 | 起始的对象偏移，第一次为 0 |
 
-应答：
+应答如下。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -381,7 +381,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `sequence` | 整数 | 从 1 开始，每个被接受的操作加 1 |
 | `operation` | 对象 | 操作，见下表 |
 
-`operation` 的种类：
+`operation` 的种类如下。
 
 | `kind` | 字段 | 说明 |
 | --- | --- | --- |
@@ -394,7 +394,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 
 `ids` 是字符串数组，当前的 Winc 每次只放一个标识，插件应按数组处理。
 
-应答：
+应答如下。
 
 | 字段 | 类型 | 必需 | 说明 |
 | --- | --- | --- | --- |
@@ -406,7 +406,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `changes` | 数组 | 与 `invalidate` 二选一 | 受影响的页面，每项 `{index, remove, put}` |
 | `invalidate` | 整数数组 | 与 `changes` 二选一 | 需要重新读取批注层的页号 |
 
-`changes` 每项的字段：
+`changes` 每项的字段如下。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -428,7 +428,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 <- winc/setDirty {"page":"pdf","tab":42,"dirty":true,"version":2}
 ```
 
-其他操作的写法：
+其他操作的写法如下。
 
 ```json
 [
@@ -441,13 +441,13 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 
 ### 修改状态
 
-每个 `winc/viewEdit` 应答之后，插件发出 `winc/setDirty`，其中的 `version` 与应答相同，`dirty` 取应答中的 `dirty`。Winc 把这个报告排在前面已经收到的编辑应答之后处理，即使应答仍在解码中。`winc/setDirty` 的完整字段见 [14.8 文档与文件](/docs/code-plugins/files.md)。
+每个 `winc/viewEdit` 应答之后，插件发出 `winc/setDirty`，其中的 `version` 与应答相同，`dirty` 取应答中的 `dirty`。Winc 把这个报告排在前面已经收到的编辑应答之后处理，即使应答仍在解码中。`winc/setDirty` 的完整字段见[文档与文件](/docs/code-plugins/files.md)。
 
-页面处于修改状态的条件是下列任一项成立：有尚未确认的批注操作，历史相对于最近保存的版本有修改，页面的输入框有未提交的修改。它们各自独立，互不覆盖。
+下列任一项成立时，页面处于修改状态。有尚未确认的批注操作，历史相对于最近保存的版本有修改，或页面的输入框有未提交的修改。它们各自独立，互不覆盖。
 
 ### 工具栏与指针操作
 
-工具栏由 Winc 绘制，按钮依次是：各个工具，颜色，减小线宽（文本框工具为减小字号），增大线宽（增大字号），撤销，重做，以及保存和恢复。保存和恢复只在文件页面中出现，并且在没有修改或有请求进行中时不可用。选择和擦除工具不使用颜色和线宽，颜色、线宽按钮不可用。
+工具栏由 Winc 绘制，按钮依次是各个工具、颜色、减小线宽（文本框工具为减小字号）、增大线宽（增大字号）、撤销、重做，以及保存和恢复。保存和恢复只在文件页面中出现，并且在没有修改或有请求进行中时不可用。选择和擦除工具不使用颜色和线宽，颜色、线宽按钮不可用。
 
 | 用户操作 | 发出的操作 |
 | --- | --- |
@@ -462,15 +462,15 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | Delete、Backspace | 对选中的对象发出 `remove` |
 | 撤销、重做 | `undo`、`redo` |
 
-文本框没有拖出区域而只是点击时，使用默认大小：宽为字号的 15 倍，高为字号的 5 倍，受页面边界限制。待发送的操作最多 32 个、2 MiB，超出时提示「批注队列已满，请等待当前编辑完成。」。
+文本框没有拖出区域而只是点击时，使用默认大小，宽为字号的 15 倍，高为字号的 5 倍，受页面边界限制。待发送的操作最多 32 个、2 MiB，超出时提示「批注队列已满，请等待当前编辑完成。」。
 
 ### 恢复文本
 
-插件进程停止，但批注页面仍有未保存的修改时，页面保留下来。Winc 把已确认的操作记录为恢复副本，用户尝试保存时，提示「此页面已无法保存。最近的恢复副本可能不包含最新修改。」，并可以把副本在新文件中打开。插件通过 `winc/setDirty` 自己给出 `checkpoint` 时，以插件给出的为准。恢复副本最多 64 KiB，由逐行的 JSON 组成：
+插件进程停止，但批注页面仍有未保存的修改时，页面保留下来。Winc 把已确认的操作记录为恢复副本，用户尝试保存时，提示「此页面已无法保存。最近的恢复副本可能不包含最新修改。」，并可以把副本在新文件中打开。插件通过 `winc/setDirty` 自己给出 `checkpoint` 时，以插件给出的为准。恢复副本最多 64 KiB，由逐行的 JSON 组成。
 
 - 第一行可以是 `{"incomplete":true}`，表示历史不完整，较早的操作因空间不足被丢弃。
 - 之后每个已确认的操作占一行，内容就是发给插件的 `operation`。
-- `pen` 和 `highlighter` 的 `add` 与 `replace` 例外，它们的长笔画以紧凑的二进制形式记录：
+- `pen` 和 `highlighter` 的 `add` 与 `replace` 例外，它们的长笔画以紧凑的二进制形式记录。
 
 ```json
 {"kind": "add", "index": 0, "id": "a1", "tool": "pen", "width": 2, "rgb": 2467563, "opacity": 1, "xyF32PressureU16LE": "AACgQQAA..."}
@@ -482,11 +482,11 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 
 ## 暂存保存
 
-大文件和 SSH 文件不适合在插件与 Winc 之间用 JSON 传输。暂存保存让 Winc 提供本机的临时文件：输入时给插件一份只读快照，保存时给插件一个空的输出文件。插件只读写这些文件，由 Winc 校验并原子地发布到目标位置，包括通过 SSH 上传。使用暂存保存的页面不需要 `file` 权限，也不使用 `winc/writeFile`。普通文件页面的保存流程见 [14.8 文档与文件](/docs/code-plugins/files.md)。
+大文件和 SSH 文件不适合在插件与 Winc 之间用 JSON 传输。暂存保存让 Winc 提供本机的临时文件，输入时给插件一份只读快照，保存时给插件一个空的输出文件。插件只读写这些文件，由 Winc 校验并原子地发布到目标位置，包括通过 SSH 上传。使用暂存保存的页面不需要 `file` 权限，也不使用 `winc/writeFile`。普通文件页面的保存流程见[文档与文件](/docs/code-plugins/files.md)。
 
 ### 暂存读取
 
-文件页面可以请求自己文件的完整暂存副本，不使用文档视图也可以：
+文件页面可以请求自己文件的完整暂存副本，不使用文档视图也可以。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -494,23 +494,23 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `path` 或 `remote` | 字符串或对象 | 文件位置，必须是这个页面自己的文件。SSH 文件用 `remote` 给出 `{host, path}` |
 | `staged` | 布尔 | 必须为 `true`，并且不得带 `offset` 和 `length` |
 
-应答为 `{content}`，`content` 的字段同 `winc/viewLayout` 的 `content`：`token`、`path`、`remote`（始终为 `null`）和 `bytes`。
+应答为 `{content}`，`content` 的字段同 `winc/viewLayout` 的 `content`，包括 `token`、`path`、`remote`（始终为 `null`）和 `bytes`。
 
 ```text
 <- winc/readFile #31 {"tab":42,"path":"/work/report.ipynb","staged":true}
 -> #31 {"content":{"token":61,"path":"/stage/input","remote":null,"bytes":50000000}}
 ```
 
-规则：
+规则如下。
 
 - 文件上限为 256 MiB（`fileBytes`），不适用普通读取的 16 MiB 限制。
 - 插件须在第一次 `winc/setDirty` 之前读完快照，之后 Winc 释放它。
-- 成功的暂存读取使这个标签进入暂存保存：之后的 `winc/save` 带有 `output`，不再使用 `saveToken` 和 `winc/writeFile`。没有成功读取的标签不进入暂存保存。
+- **成功的暂存读取使这个标签进入暂存保存。** 之后的 `winc/save` 带有 `output`，不再使用 `saveToken` 和 `winc/writeFile`。没有成功读取的标签不进入暂存保存。
 - 标签有未保存的修改，已有另一个暂存读取，或者正在保存时，Winc 返回错误码 `-32011`。暂存的输入与图块共用的额度（每个窗口 512 MiB）用尽时返回 `-32005`。无法读取文件时返回 `-32007`，工作区或连接改变时返回 `-32006`。
 
 ### winc/save
 
-暂存保存时，Winc 向插件发出带有 `output` 的 `winc/save`：
+暂存保存时，Winc 向插件发出带有 `output` 的 `winc/save`。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -521,7 +521,7 @@ Winc 在后台线程按页面的 `size` 和 `rect` 栅格化区域。目标光�
 | `view`、`snapshot` | 整数 | 只在有文档视图时出现 |
 | `output` | 对象 | `{token, path, remote, maxBytes}`，`path` 是 Winc 创建的空文件，`remote` 为 `null`，`maxBytes` 为 268435456 |
 
-插件把完整的保存结果写入 `output.path`，原地填写，关闭文件后再应答：
+插件把完整的保存结果写入 `output.path`，原地填写，关闭文件后再应答。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -535,7 +535,7 @@ Winc 核对应答，以及输出文件仍是同一个普通文件、长度与 `b
 
 ### winc/saveFinished
 
-Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的保存结果：
+Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的保存结果。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -546,7 +546,7 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 | `reason` | 字符串 | 只在失败时出现，`timeout`（超过期限）、`sessionLost`（工作区或 SSH 连接已改变）或 `saveFailed`（其他原因） |
 | `message` | 字符串 | 只在失败时出现，失败的原因，取插件应答的 `error.message`，或者冲突提示，都没有时为「文件页面未能确认当前修改，标签已保留。」 |
 
-成功只对保存的那个版本有效。插件收到之后，应把当前的历史与已发布的版本比较，再用 `winc/setDirty` 报告：历史仍是已发布的版本时 `dirty` 为 `false`，之后有新的编辑则保持 `true`。Winc 在对账之前，把比已发布版本更新的历史保持为修改状态。
+成功只对保存的那个版本有效。插件收到之后，应把当前的历史与已发布的版本比较，再用 `winc/setDirty` 报告，历史仍是已发布的版本时 `dirty` 为 `false`，之后有新的编辑则保持 `true`。Winc 在对账之前，把比已发布版本更新的历史保持为修改状态。
 
 ```text
 -> winc/save #20 {"page":"pdf","tab":42,"view":9,"snapshot":23,"version":1,"path":"/work/report.pdf","remote":null,"saveToken":"opaque","output":{"token":90,"path":"/stage/save","remote":null,"maxBytes":268435456}}
@@ -555,7 +555,7 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 <- winc/setDirty {"page":"pdf","tab":42,"dirty":false,"version":1}
 ```
 
-失败时：
+失败时的通知如下。
 
 ```json
 {"page": "pdf", "tab": 42, "version": 1, "token": 90, "saved": false, "reason": "saveFailed", "message": "文件页面未能确认当前修改，标签已保留。"}
@@ -563,7 +563,7 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 
 ### winc/revert
 
-用户选择「恢复为磁盘上的文件」，并在提示「再次选择恢复即可放弃未保存的批注。」之后再次选择，Winc 重新读取文件，向插件发出 `winc/revert`：
+用户选择「恢复为磁盘上的文件」，并在提示「再次选择恢复即可放弃未保存的批注。」之后再次选择，Winc 重新读取文件，向插件发出 `winc/revert`。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
@@ -581,7 +581,7 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 -> winc/releaseView {"view":9,"snapshot":23}
 ```
 
-关闭标签并选择不保存时，带有可编辑文档视图的页面不会收到 `winc/revert`，Winc 直接丢弃修改，所以修改状态只在用户选择「恢复为磁盘上的文件」时清除。没有文档视图的文件页面丢弃修改时，`winc/revert` 的参数为 `page`、`tab`、`path`、`remote`、`version`，见 [14.8 文档与文件](/docs/code-plugins/files.md)。
+关闭标签并选择不保存时，带有可编辑文档视图的页面不会收到 `winc/revert`，Winc 直接丢弃修改，所以修改状态只在用户选择「恢复为磁盘上的文件」时清除。没有文档视图的文件页面丢弃修改时，`winc/revert` 的参数为 `page`、`tab`、`path`、`remote`、`version`，见[文档与文件](/docs/code-plugins/files.md)。
 
 ## winc/viewMap
 
@@ -600,20 +600,20 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 
 ### 映射应答
 
-正向映射（请求含 `source`）：
+正向映射（请求含 `source`）如下。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `position` | 对象 | `{index, x, y}`，页号和页内坐标，`x` 和 `y` 不超过页面尺寸。Winc 也接受把 `index`、`x`、`y` 直接放在结果中 |
 | `anchors` | 数组 | 可选，最多 128 项，每项 `{line, column, position}` |
 
-反向映射（请求含 `position`）：
+反向映射（请求含 `position`）如下。
 
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `source` | 对象 | `{document, revision, line, column}`，`line` 和 `column` 从 1 开始 |
 
-源文件之外的被包含文件：`source` 中 `document` 和 `revision` 都为 `null`，并带有 `path` 或 `remote`，位置的规则同文件位置。这只在 `jump` 中有效。
+源文件之外的被包含文件，`source` 中 `document` 和 `revision` 都为 `null`，并带有 `path` 或 `remote`，位置的规则同文件位置。这只在 `jump` 中有效。
 
 ```text
 -> winc/viewMap #22 {"view":10,"snapshot":24,"purpose":"scroll","source":{"document":17,"revision":109,"line":38,"column":1}}
@@ -624,9 +624,9 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 
 ### 目的与行为
 
-- `scroll`：用户滚动编辑器或预览时发出，用来让另一侧跟着滚动。Winc 只保留最近的一个目标，每个视图每秒最多发出 20 个。滚动用的 `source` 的列固定为 1。
-- `jump`：用户在预览中单击（没有拖动，也不在链接上）、执行「转到源代码」、或执行「在预览中显示」时发出。`jump` 立即发出，不受频率限制，插件应返回最接近的有意义的位置。
-- `anchors`：同一个版本内相邻的锚点。每项的 `line` 和 `column` 从 1 开始，`position` 同上。Winc 要求所有锚点都在文档之内，页面位置有效，并且行号和页面中的纵向位置都严格递增，否则丢弃整个列表。滚动位置落在两个锚点之间时，Winc 直接线性插值，不再发出请求。锚点中不得出现 `document`、`revision`、`path`。
+- **`scroll`。** 用户滚动编辑器或预览时发出，用来让另一侧跟着滚动。Winc 只保留最近的一个目标，每个视图每秒最多发出 20 个。滚动用的 `source` 的列固定为 1。
+- **`jump`。** 用户在预览中单击（没有拖动，也不在链接上）、执行「转到源代码」、或执行「在预览中显示」时发出。`jump` 立即发出，不受频率限制，插件应返回最接近的有意义的位置。
+- **`anchors`。** 同一个版本内相邻的锚点。每项的 `line` 和 `column` 从 1 开始，`position` 同上。Winc 要求所有锚点都在文档之内，页面位置有效，并且行号和页面中的纵向位置都严格递增，否则丢弃整个列表。滚动位置落在两个锚点之间时，Winc 直接线性插值，不再发出请求。锚点中不得出现 `document`、`revision`、`path`。
 - 反向映射时，返回的 `document` 和 `revision` 必须等于当前显示的源文档和版本，行号须在文档之内，否则忽略。这样旧版本的应答不会误跳转。
 - 只有显式的 `jump` 才可以打开另一个文件，并且受 `winc/openFile` 的权限检查约束。
 - 超时为 5 秒。返回 `null`、错误，或者不合格的应答时，Winc 不滚动也不跳转，并在输出记录中写入拒绝记录。
@@ -646,7 +646,7 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 
 - 带 `snapshot` 时只释放那一个快照，不影响同一个视图中它的后继者。省略 `snapshot` 时释放整个视图。
 - 通知，不需要应答。插件收到后立即释放对应的资源，包括尚未应答的排版状态。
-- 快照被替换、请求被取消时发出的时机见 [14.10 文档视图与预览](/docs/code-plugins/document-views.md)。
+- 快照被替换、请求被取消时发出的时机见[文档视图与预览](/docs/code-plugins/document-views.md)。
 
 ### $/cancelRequest
 
@@ -656,11 +656,11 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 
 - 取消 Winc 之前发出的请求 `id`。通知，不需要应答。
 - 取消只是建议。插件可以应答结果，也可以返回错误码 `-32800`，消息为 `Cancelled`。已取消的请求的应答被丢弃。
-- 插件取消自己发出的请求（`winc/run`、`winc/readFile`、`winc/showDiff`、`winc/showPick`、`winc/showInput`）时，使用的是同一个通知，见 [14.5 协议](/docs/code-plugins/protocol.md)。
+- 插件取消自己发出的请求（`winc/run`、`winc/readFile`、`winc/showDiff`、`winc/showPick`、`winc/showInput`）时，使用的是同一个通知，见[协议](/docs/code-plugins/protocol.md)。
 
 ## 典型的编辑与保存流程
 
-下面的流程汇总官方插件 pdfium 的示例，省略了与文档视图无关的消息：
+下面的流程汇总官方插件 pdfium 的示例，省略了与文档视图无关的消息。
 
 ```text
 -> winc/viewLayout #11 {...}
@@ -683,4 +683,4 @@ Winc 发布结束后，向插件发出通知，报告 `output.token` 对应的�
 -> winc/exit {}
 ```
 
-`winc/pageMoved` 的字段见 [14.6 页面](/docs/code-plugins/pages.md)。
+`winc/pageMoved` 的字段见[页面](/docs/code-plugins/pages.md)。

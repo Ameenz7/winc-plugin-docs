@@ -1,5 +1,5 @@
 ---
-title: "5.8 命令"
+title: "命令"
 weight: 80
 ---
 
@@ -10,23 +10,23 @@ weight: 80
 | `id`        | 字符串          | 是   | 插件内的命令标识，只含小写字母、数字、`-` 和 `_` |
 | `title`     | 字符串          | 是   | 命令面板中显示的标题                     |
 | `command`   | 字符串或对象    | 是   | 交由 shell 执行的命令行。`shell` 为 `false` 时为要启动的程序 |
-| `shell`     | 布尔值          | 否   | 为 `false` 时不经 shell 直接启动程序，默认为 `true`，见下文「直接启动」 |
+| `shell`     | 布尔值          | 否   | 为 `false` 时不经 shell 直接启动程序，默认为 `true`，见[直接启动](#直接启动) |
 | `args`      | 字符串数组或对象 | 否  | 追加在命令行之后的参数，每项原样传给程序 |
-| `cwd`       | 字符串、`null` 或对象 | 否 | 工作目录，相对于项目目录             |
+| `cwd`       | 字符串、`null` 或对象 | 否 | 工作目录，相对于基准目录             |
 | `env`       | 对象            | 否   | 额外的环境变量，键和值均为字符串         |
 | `in`        | 字符串          | 是   | 运行方式，`"terminal"` 或 `"background"` |
-| `platforms` | 字符串数组      | 否   | 适用的系统，见 [3.7 节](/docs/manifest.md#37-platforms)                    |
-| `stdin`     | 字符串          | 否   | 写入标准输入的文本，见下文「标准输入与输出」，默认值以外只用于后台运行 |
-| `output`    | 字符串或对象    | 否   | 标准输出的去向，见下文「标准输入与输出」，默认值以外只用于后台运行 |
-| `save`      | 字符串          | 否   | 运行前保存的范围，见下文「运行前保存」     |
-| `problemPattern` | 字符串、对象或数组 | 否 | 从输出中识别问题位置，见下文「问题位置」 |
-| `runOnSave` | 布尔值或对象    | 否   | 保存文档后自动运行，见下文「保存时运行」   |
-| `confirm`   | 字符串          | 否   | 运行前请用户确认的文字，见下文「运行前确认」 |
-| `requires`  | 数组            | 否   | 命令需要的程序，见下文「需要的程序」       |
-| `when`      | 对象            | 否   | 命令可用的条件，字段与菜单的 `when` 相同，见 [5.10 节](/docs/contributions/menus.md) |
+| `platforms` | 字符串数组      | 否   | 适用的系统，见[系统与按系统取值](/docs/manifest/platforms.md) |
+| `stdin`     | 字符串          | 否   | 写入标准输入的文本，见[标准输入与输出](#标准输入与输出)，默认值以外只用于后台运行 |
+| `output`    | 字符串或对象    | 否   | 标准输出的去向，见[标准输入与输出](#标准输入与输出)，默认值以外只用于后台运行 |
+| `save`      | 字符串          | 否   | 运行前保存的范围，见[运行前保存](#运行前保存) |
+| `problemPattern` | 字符串、对象或数组 | 否 | 从输出中识别问题位置，见[问题模式](/docs/contributions/problem-patterns.md) |
+| `runOnSave` | 布尔值或对象    | 否   | 保存文档后自动运行，见[保存时运行](#保存时运行) |
+| `confirm`   | 字符串          | 否   | 运行前请用户确认的文字，见[运行前确认](#运行前确认) |
+| `requires`  | 数组            | 否   | 命令需要的程序，见[需要的程序](/docs/manifest/requires.md) |
+| `when`      | 对象            | 否   | 命令可用的条件，见[可用条件](#可用条件) |
 
 除 `id`、`title`、`in`、`shell`、`platforms`、`confirm`、`requires` 和 `when` 外，各字段与运行配置文件 `.winc/run.json` 相同。
-`command`、`args`、`cwd` 和 `env` 写成对象时按系统分别取值，见下文「按系统取值」。按系统取值和问题模式的名称
+`command`、`args`、`cwd` 和 `env` 写成对象时按系统分别取值，见[按系统取值](#按系统取值)。按系统取值和问题模式的名称
 只用于插件。条目中的未知字段被忽略并作为问题报告，条目照常加载。
 
 ## 标识与显示
@@ -35,7 +35,7 @@ weight: 80
 命令在命令面板中显示标题与插件名称，按标题、插件名称或完整标识均可检索。
 
 同一插件中的多个条目可以使用相同的命令标识，作为同一命令的不同写法。适用的系统互不重叠，
-或者 `when` 互斥的条目之间不冲突。两个条目都写了下列某一字段且取值没有交集时，`when` 互斥：
+或者 `when` 互斥的条目之间不冲突。两个条目都写了下列某一字段且取值没有交集时，`when` 互斥。
 
 - `settings` 中的同一个键。
 - `extensions`，不区分大小写，按整项文字比较，`php` 与 `blade.php` 视为不同的取值。
@@ -49,7 +49,7 @@ weight: 80
 命令面板、「快捷键」页面和用户快捷键按命令标识只列出一项，设置改变后，快捷键、菜单项和按钮随之使用
 条件满足的条目。
 
-示例：按设置选择编译器，三个条目共用标识 `compile-file`：
+下例按设置选择编译器，三个条目共用标识 `compile-file`。
 
 ```jsonc
 "commands": [
@@ -67,36 +67,36 @@ weight: 80
 
 ## 执行方式
 
-- `command` 交由 shell 执行，使用的 shell 取决于运行方式，见下文「运行方式」。`"shell": false` 的命令见下文
-  「直接启动」。
-- `command` 中引用了插件变量（例如 `${file:path}`、`${setting:<key>}`）时，命令行的其余部分不能含有各种 shell 读法不同的文字，否则无法保证值原样传给程序：
+- `command` 交由 shell 执行，使用的 shell 取决于[运行方式](#运行方式)。`"shell": false` 的命令见
+  [直接启动](#直接启动)。
+- `command` 中引用了插件变量（例如 `${file:path}`、`${setting:<key>}`）时，命令行的其余部分不能含有各种 shell 读法不同的文字，否则无法保证值原样传给程序。
   反斜杠、反引号、`#`、换行和回车、`((`、`[[`、弯引号，以及后面不是变量名（字母、数字或下划线）的 `$`，例如
   `$(`、`${HOME}` 和 `$?`。含有这些文字时条目被丢弃并报告。可以改写成 `"shell": false` 并把参数写在 `args` 中，
   或把值放进 `env`，在脚本中读取。没有引用变量的命令行和 `args` 不受此限制。
 - `args` 中的每一项按所用 shell 的规则加引号后追加到命令行末尾，参数内容原样传给程序。
   需要 shell 展开的内容应写在 `command` 中。单独构成一项的开关、多选或空选项的引用展开为零到多个参数，
-  见 [6.4 节](/docs/settings.md#展开为参数)。
+  见[变量](/docs/manifest/variables.md#展开为参数)。
 - 基准目录为当前项目目录。未打开项目时为当前文件所在目录，再无当前文件时为用户主目录。
-  `cwd` 相对于基准目录，须符合 [2.3 节](/docs/organization.md#23-路径规则)的路径规则。`cwd` 为 `"."` 或 `null` 时使用基准目录本身。
+  `cwd` 相对于基准目录，须符合[路径规则](/docs/start/layout.md#路径规则)。`cwd` 为 `"."` 或 `null` 时使用基准目录本身。
 - `env` 中的变量追加在 Winc 的环境变量之上。变量名不能为空，不能包含 `=`。名称以 `WINC_` 开头的变量由 Winc 保留，
   不区分大小写，写了这样的变量时条目被丢弃并报告。
 
 ### 直接启动
 
-`"shell": false` 时，`command` 只写要启动的程序，参数写在 `args` 中，命令行不经 shell 解释：
+`"shell": false` 时，`command` 只写要启动的程序，参数写在 `args` 中，命令行不经 shell 解释。
 
 - `command` 为程序名或程序路径。含有 `/` 或 `\` 的路径可以含空格。不含路径分隔符的值中有空白时视为带有参数，
   条目被丢弃并报告。程序路径之后又写了以 `-` 或 `${` 开头的词时同样视为带有参数。相对的程序路径相对于
   命令的工作目录。`${files:paths}` 和 `${files:names}` 不能用于 `command`。
 - `args` 中的每一项成为程序的一个参数，变量按原文替换，`*`、`$`、`|` 等字符没有特殊含义。展开为参数的引用
-  每个参数各成为一个参数，见 [6.4 节](/docs/settings.md#展开为参数)。`command` 中不能使用这样的引用。
-- 本机的后台命令由 Winc 直接启动，环境与后台运行相同，见下文「运行方式」。在终端中运行的命令以及 WSL 和远程
+  每个参数各成为一个参数，见[变量](/docs/manifest/variables.md#展开为参数)。`command` 中不能使用这样的引用。
+- 本机的后台命令由 Winc 直接启动，环境与后台运行相同，见[运行方式](#运行方式)。在终端中运行的命令以及 WSL 和远程
   项目中的命令仍经所用的 shell 启动，但程序和每个参数都按该 shell 的规则写成一个词，不做任何展开，终端中
   加载的 shell 配置（例如 `PATH`）照常生效。与 shell 内建命令同名的程序（例如 `eval`、`cd`）经 `env` 启动，
   运行的是 `PATH` 中的程序。`cmd.exe` 中程序名总是加双引号，且不在当前目录中查找程序。
-- Windows 上没有扩展名的程序按 `<程序名>.exe` 查找，规则与 [4.2 节](/docs/permissions.md#42-覆盖规则)相同，`.cmd`、`.bat` 程序须写明
+- Windows 上没有扩展名的程序按 `<程序名>.exe` 查找，规则与[权限](/docs/manifest/permissions.md#覆盖规则)相同，`.cmd`、`.bat` 程序须写明
   扩展名。程序名含有控制字符，或终端 shell 为 `cmd.exe` 时含有 `"`、`%`、`!`，命令不运行并显示提示。
-- 进程权限按程序和参数判断，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。程序名中含有变量时，除以 `${plugin:dir}/` 开头的插件文件外，
+- 进程权限按程序和参数判断，见[权限](/docs/manifest/permissions.md#覆盖规则)。程序名中含有变量时，除以 `${plugin:dir}/` 开头的插件文件外，
   条目须由 `"process"` 覆盖。展开为参数的引用不算作带参数的权限要求的开头参数。
 
 ```jsonc
@@ -116,7 +116,7 @@ weight: 80
 
 `command`、`args`、`cwd` 和 `env` 可以写成以系统为键的对象，键为 `macos`、`linux`、`windows` 和 `default`。
 命令在每个系统上取该系统的值，没有该系统的键时取 `default`。以下命令在 Windows 上启动 `rebar3.cmd`，
-在其他系统上启动 `rebar3`：
+在其他系统上启动 `rebar3`。
 
 ```jsonc
 {
@@ -144,24 +144,24 @@ weight: 80
 | `in`           | 行为                                                                                                                                 |
 | -------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `"terminal"`   | 在终端标签页中运行，行为与运行配置相同。输出上方显示命令行，程序结束后显示退出码，再次运行时复用原标签页。终端模块关闭时改为后台运行 |
-| `"background"` | 在后台运行。成功时按 `output` 处理输出，见下文「标准输入与输出」。失败时显示通知，消息为「<标题> 运行失败 · <结束方式>」，结束方式与输出记录中的写法相同，例如「以退出码 1 结束」，下方为输出的最后 3 个非空行，通知中的「查看输出」打开插件的输出记录。运行时间上限为 1 小时，超时后进程被终止 |
+| `"background"` | 在后台运行。成功时按 `output` 处理输出，见[标准输入与输出](#标准输入与输出)。失败时显示通知，消息为「<标题> 运行失败 · <结束方式>」，结束方式与输出记录中的写法相同，例如「以退出码 1 结束」，下方为输出的最后 3 个非空行，通知中的「查看输出」打开插件的输出记录。运行时间上限为 1 小时，超时后进程被终止 |
 
-- 终端运行使用用户的 shell：macOS 与 Linux 为 `$SHELL`（未设置时为 `/bin/sh`），Windows 为 PowerShell，
+- 终端运行使用用户的 shell。macOS 与 Linux 为 `$SHELL`（未设置时为 `/bin/sh`），Windows 为 PowerShell，
   用户在设置中指定了终端 shell 时使用该 shell。shell 以交互方式启动，加载用户的 shell 配置。fish 与
   Nushell 中变量的值按该 shell 的规则加引号。
-- 后台运行不使用用户的 shell 和终端 shell 设置：macOS 与 Linux 由 `/bin/sh` 执行，Windows 由 PowerShell
+- 后台运行不使用用户的 shell 和终端 shell 设置。macOS 与 Linux 由 `/bin/sh` 执行，Windows 由 PowerShell
   执行。环境变量与语言服务器和格式化工具相同，macOS 与 Linux 上取自用户登录 shell 的环境，`PATH` 中有
   用户自己安装的程序。环境中另设 `NO_COLOR=1`。
-- WSL 项目中的命令在发行版内运行：用户的登录 shell 先设置环境，命令行再由 `/bin/sh` 执行，因此命令行
-  按 POSIX shell 的规则书写，与登录 shell 是哪一种无关。远程项目见下文「远程项目」。
+- WSL 项目中的命令在发行版内运行。用户的登录 shell 先设置环境，命令行再由 `/bin/sh` 执行，因此命令行
+  按 POSIX shell 的规则书写，与登录 shell 是哪一种无关。远程项目见[远程项目](#远程项目)。
 
 ### 运行状态与输出记录
 
 后台运行的命令在本窗口中登记运行状态，从命令面板、快捷键、菜单、按钮或对话框运行，以及保存时运行，
 都是如此。在终端中运行的命令不登记，也不写入输出记录。
 
-- 插件页面的「后台命令」一组逐项列出正在运行的命令，每项右侧有「停止」，只停止这一次运行。按钮的运行
-  状态和按钮停止哪些运行见 [5.11 节](/docs/contributions/buttons.md#运行中的命令)。
+- 「设置 → 插件 → 已安装」中该插件的「运行记录」里，「后台命令」一组逐项列出正在运行的命令，每项右侧有「停止」，只停止这一次运行。按钮的运行
+  状态和按钮停止哪些运行见[按钮](/docs/contributions/buttons.md#运行中的命令)。
 - 停止时 Winc 结束命令启动的整个进程组，并提示「已停止「<标题>」。」。停止的运行不按 `output` 处理输出，
   也不更新问题位置的诊断。
 - WSL 项目和远程项目中，停止或超时后，发行版内或远程主机上的命令及其启动的进程同样结束。命令自己转入
@@ -179,91 +179,26 @@ weight: 80
 - 关闭窗口时，窗口中仍在运行的后台命令与「停止」一样被结束。
 - 记录只保存在当前窗口中，关闭窗口后不保留。
 
-## 引用当前文件与项目
+## 变量
 
-`command`、`args`、`cwd` 和 `env` 的值中可以使用以下变量：
+`command`、`args`、`cwd` 和 `env` 的值中可以使用 `${file:path}`、`${project:root}`、`${setting:<键>}`、
+`${input:<键>}` 等变量。全部变量、替换规则和各变量对命令可用性的影响见[变量](/docs/manifest/variables.md)。
 
-| 变量                | 值                                 |
-| ------------------- | ---------------------------------- |
-| `${file:path}`      | 当前文档所对应文件的绝对路径       |
-| `${file:dir}`       | 该文件所在的目录                   |
-| `${file:name}`      | 该文件的文件名，含扩展名           |
-| `${file:stem}`      | 该文件的文件名，去掉最后一个扩展名 |
-| `${file:line}`      | 主光标所在的行号，从 1 起          |
-| `${file:column}`    | 主光标所在的列号，从 1 起，见下文  |
-| `${selection:startLine}` | 主选区起点所在的行号，从 1 起  |
-| `${selection:startColumn}` | 主选区起点所在的列号，从 1 起 |
-| `${selection:endLine}` | 主选区终点所在的行号，从 1 起    |
-| `${selection:endColumn}` | 主选区终点所在的列号，从 1 起  |
-| `${project:root}`   | 当前项目目录                       |
-| `${selection:text}` | 命令作用的文档中主选区的文本       |
-| `${files:paths}`    | 文件树中选中的各项的绝对路径       |
-| `${files:names}`    | 文件树中选中的各项的名称           |
-| `${host:os}`        | 运行命令的主机的系统：`macos`、`linux` 或 `windows` |
-| `${host:arch}`      | 运行命令的主机的处理器架构：`x86_64` 或 `aarch64` |
-| `${file:nearest:<名称>}` | 从当前文件所在目录向上，最近一个含有该名称的目录 |
-| `${plugin:dir}`     | 插件所在的目录，用于启动插件自带的脚本 |
+- 在 `command` 中，变量的值按所用 shell 的规则加引号，作为一个完整参数。在 `args`、`cwd` 和 `env` 的值中
+  原样替换。
+- 命令引用的变量在当前没有值时，命令不出现在命令面板中，其快捷键不起作用。例如引用了 `${file:path}` 的
+  命令要求当前文档对应一个文件。
+- 从右键菜单运行时，`${file:...}` 描述所点击的对象，见[菜单](/docs/contributions/menus.md#所点击的对象)。
+- 需要用户在运行时填写的值使用 `${input:<键>}`，见[运行时输入](/docs/contributions/inputs.md)。
 
-- 替换规则与设置引用相同，见 [6.4 节](/docs/settings.md#64-在命令中引用设置)：在 `command` 中按所用 shell 的规则加引号，在 `args`、
-  `cwd` 和 `env` 的值中原样替换。
-- 路径采用命令运行所在主机的形式。远程项目中为远程主机上的路径。
-- `cwd` 以 `${file:dir}`、`${project:root}`、`${plugin:dir}` 或 `${file:nearest:<名称>}` 开头时，以该目录为起点，
-  其余部分仍须符合 [2.3 节](/docs/organization.md#23-路径规则)的路径规则。
-- 引用了 `${file:...}` 的命令要求当前文档对应运行主机上的一个文件，引用了 `${project:root}`
-  的命令要求已打开项目。条件不满足时，命令不出现在命令面板中，其快捷键不起作用。
-- 写了 `when` 的命令只在条件对当前文件和项目成立时可用。不可用时命令不出现在命令面板中，快捷键不起
-  作用，引用它的菜单项、按钮和对话框按钮按命令不可用处理。
-- 光标和选区的行列号变量 `${file:line}`、`${file:column}`、`${selection:startLine}`、`${selection:startColumn}`、`${selection:endLine}` 和
-  `${selection:endColumn}` 取命令作用的文档的主光标和主选区。行号和列号都从 1 起，列号按从行首起的字符（Unicode 标量值）计，
-  不按字节或 UTF-16 单元计，与状态栏显示的列号一致。没有选中文本时，选区的起点和终点都是光标。这些变量要求文档对应的文件
-  已在编辑器中打开，不要求有选区。条件不满足时，命令不出现在命令面板中，其快捷键不起作用，与引用 `${file:line}` 时相同。
-  从右键菜单对标签或已打开的文件运行时取该文档的光标和选区，见 [5.10 节](/docs/contributions/menus.md#所点击的对象)。
-- 引用了 `${selection:text}` 的命令要求它作用的文档已在编辑器中打开、有非空的选区，且选中文本不超过 64 KiB。
-  从右键菜单对标签或已打开的文件运行时，取该文档的选区。对目录或多个文件运行时没有选区。
-- `${host:os}` 与 `${host:arch}` 按 [3.7 节](/docs/manifest.md#37-platforms)的规则确定主机：本机项目为本机，WSL 项目的系统为
-  `linux`、架构与本机相同，远程项目为远程主机。远程主机的系统或架构尚未识别，或架构不是上表中的两种时，
-  引用了相应变量的命令不可用。
-- 从右键菜单运行时，`${file:...}` 描述所点击的文件、目录或标签，见 [5.10 节](/docs/contributions/menus.md)。
-- 批准记录的是替换前的声明，对不同文件运行同一命令不会再次询问。
-- 默认不在运行前保存当前文档，命令读取的是磁盘上的文件内容。需要最新内容时使用 `save`，见下文「运行前保存」。
-- `${files:paths}` 和 `${files:names}` 在 `args` 中只能单独作为一项，展开为每个目标各一个参数。在 `command`
-  中展开为按 shell 规则加引号、以空格分隔的各项。不能用于 `cwd`、`env` 和 `output.path`。从命令面板、快捷键、
-  标签或编辑区运行时，目标只有当前文件，此时命令同样要求当前文档对应一个文件。文件树中的多选见 [5.10 节](/docs/contributions/menus.md)。
-- 变量的值须为有效的 UTF-8 文本。用户把终端 shell 设为 `cmd.exe` 时，终端运行的命令中含有 `"`、`%`、`!`
-  或换行的值无法安全传递，命令不运行并显示提示。经 PowerShell 运行的命令行中，PowerShell 传给外部程序时
-  会被拆开或丢弃的值，即含有 `"`、同时含有空白并以 `\` 结尾的值，以及 `args` 中的空值，同样使命令不运行
-  并显示提示。由 Winc 直接启动的命令没有这些限制。终端 shell 为
-  Nushell 时，写在单引号内的变量的值不能含有单引号。终端 shell 为 `cmd.exe` 时，引用了变量的 `command`
-  本身含有 `'`、`%`、`!` 或 `^`，命令同样不运行并显示提示，因为 `cmd.exe` 对这些字符另有读法。
-- `${file:nearest:<名称>}` 的名称是单个文件名或目录名，不能含有 `/` 或 `\`，其余须符合
-  [2.3 节](/docs/organization.md#23-路径规则)的路径规则，例如
-  `${file:nearest:Cargo.toml}`、`${file:nearest:package.json}`、`${file:nearest:.git}`。查找从当前文件所在目录
-  开始逐级向上，当前文件在项目目录之内时到项目目录为止，否则到文件系统的根目录为止。远程项目中在远程主机上
-  查找，各级一次问完。查找在运行时于后台进行，不阻塞界面。找不到时命令不运行，并提示「当前文件的上级目录中
-  没有「<名称>」，命令不可用。」。
-- `${plugin:dir}` 是插件目录在本机上的路径，只能用于 `command`、`args` 和 `cwd`，用于引用插件自带的脚本，权限
-  的写法见 [4.2 节](/docs/permissions.md#42-覆盖规则)。写在 `env` 或 `output.path` 中时条目被丢弃并报告。引用了它的命令只在
-  本机运行：插件目录不在本机上、命令的基准目录位于 WSL 发行版或远程主机，或终端 shell 为 `wsl.exe` 时，
-  命令不可用。
-- `${file:nearest:...}` 和 `${plugin:dir}` 不能用于输入的默认值。
-- `file:`、`project:`、`selection:`、`host:` 或 `plugin:` 之后的名称不在上表中时，该条目被丢弃并报告。其他形式的 `${...}`，
-  例如 `${HOME}`，不做替换，交由 shell 处理，但 `command` 中同时引用了变量时 `${HOME}` 不能使用，见上文「执行方式」，
-  可以写成 `$HOME`。
-- 这些变量只能用于插件命令。语言服务器、格式化和修复的命令行使用各自的占位符，其中出现
-  `${file:...}`（包括 `${file:nearest:...}`）、`${files:...}`、`${project:...}`、`${selection:...}`、`${host:...}`、
-  `${plugin:...}` 或 `${input:...}` 时，该条目被丢弃并报告，说明中列出该处
-  可用的写法。格式化和修复的命令行中 `${file:path}` 是个例外，与 `{file}` 相同。
-- 程序名中含有变量时，条目须由 `"process"` 覆盖，见 [4.2 节](/docs/permissions.md#42-覆盖规则)。
-- 需要用户在运行时填写的值使用 `${input:<key>}`，见 [5.13 节](/docs/contributions/inputs.md)。
-
-以下插件把当前 Markdown 文件导出为同目录下的同名 PDF 文件：
+以下插件把当前 Markdown 文件导出为同目录下的同名 PDF 文件。
 
 ```jsonc
 {
   "id": "acme.mdpdf",
   "name": "Markdown to PDF",
   "version": "1.0.0",
-  "winc": ">=0.2.441",
+  "winc": ">=0.3.601",
   "permissions": [{ "kind": "process", "command": "pandoc" }],
   "contributes": {
     "commands": [
@@ -286,7 +221,7 @@ weight: 80
 
 后台运行的命令可以从当前文档读取文本，并把输出放回编辑器，适合排序、格式转换、调用 `jq` 等文本处理。
 
-`stdin` 的取值：
+`stdin` 的取值。
 
 | 值            | 写入标准输入的内容                               |
 | ------------- | ------------------------------------------------ |
@@ -296,23 +231,23 @@ weight: 80
 
 文本以 UTF-8 写入，写完后关闭标准输入，上限为 16 MiB。
 
-`output` 可以写成字符串，也可以写成对象 `{ "to": ..., ... }`，字符串是只含 `to` 的对象的简写：
+`output` 可以写成字符串，也可以写成对象 `{ "to": ..., ... }`，字符串是只含 `to` 的对象的简写。
 
 | `to`                 | 成功退出后标准输出的去向                                            | 附加字段                       |
 | -------------------- | ------------------------------------------------------------------- | ------------------------------ |
-| `"notify"`           | 在通知中显示标准输出的最后 4 KiB，默认值                            | `title`：可选的布尔值，为 `false` 时成功的通知中不带命令标题 |
+| `"notify"`           | 在通知中显示标准输出的最后 4 KiB，默认值                            | `title`，可选的布尔值，为 `false` 时成功的通知中不带命令标题 |
 | `"replaceSelection"` | 替换主选区。命令要求非空的选区                                      | 无                             |
 | `"insert"`           | 插入到主光标处                                                      | 无                             |
 | `"replaceDocument"`  | 替换整个文档，光标保持原来的行和列                                  | 无                             |
-| `"newDocument"`      | 新建一个未命名文档                                                  | `language`：可选的语言标识     |
+| `"newDocument"`      | 新建一个未命名文档                                                  | `language`，可选的语言标识 |
 | `"clipboard"`        | 写入剪贴板并显示提示                                                | 无                             |
-| `"open"`             | 打开命令生成的文件。Winc 能打开的文件在 Winc 中打开，其他文件交给系统默认程序 | `path`：必需，相对于基准目录 |
-| `"openFolder"`       | 打开标准输出最后一个非空行所指的文件夹，见下文                      | 无                             |
-| `"popup"`            | 在编辑区的卡片中显示标准输出的最后 4 KiB，见下文                    | 无                             |
+| `"open"`             | 打开命令生成的文件。Winc 能打开的文件在 Winc 中打开，其他文件交给系统默认程序 | `path`，必需，相对于基准目录 |
+| `"openFolder"`       | 打开标准输出最后一个非空行所指的文件夹 | 无                             |
+| `"popup"`            | 在编辑区的卡片中显示标准输出的最后 4 KiB | 无                             |
 
 - 输出按 UTF-8 读取，无效字节被替换，上限为 16 MiB，超过时运行失败。只使用标准输出，标准错误只出现在失败通知和输出记录中。
 - `notify` 去掉输出首尾的空白后显示，通知的消息为「<标题> · <输出>」。`title` 为 `false` 时消息只有输出，适合
-  输出本身已经说明来源的命令。`title` 只能与 `notify` 一起写，写在其他去向上时条目无效。输出为空，或命令写了 `problemPattern` 时不显示输出：从命令面板等处手动运行的
+  输出本身已经说明来源的命令。`title` 只能与 `notify` 一起写，写在其他去向上时条目无效。输出为空，或命令写了 `problemPattern` 时不显示输出，此时从命令面板等处手动运行的
   命令在状态栏提示已完成，声明了 `runOnSave` 的命令不提示。
 - `replaceSelection` 和 `insert` 去掉输出末尾单独的一个换行符。`replaceSelection` 在选中文本本身以换行符结尾时保留它。
 - `popup` 把输出显示在启动命令的编辑区中，与语言服务器的悬停说明使用同一种卡片，内容为纯文本，只显示最后
@@ -326,9 +261,9 @@ weight: 80
   - 与 `notify` 一样，运行失败时显示失败通知，不显示卡片。
 - 修改编辑器的三种去向合为一步撤销。运行期间文档被修改或关闭时，输出不会写入，并显示提示。
 - 非零退出、超时或无法启动时不使用输出，照常显示失败通知。
-- `open` 的 `path` 相对于基准目录，可以使用本节的变量和 `${input:<key>}`。`${file:dir}`、`${file:path}`、
+- `open` 的 `path` 相对于基准目录，可以使用[变量](/docs/manifest/variables.md)，包括 `${input:<key>}`。`${file:dir}`、`${file:path}`、
   `${project:root}` 等展开为绝对路径的变量只能写在开头，展开后的路径须位于基准目录之内。去掉基准目录之后的
-  部分须符合 [2.3 节](/docs/organization.md#23-路径规则)的路径规则。运行成功但文件不存在时显示提示。
+  部分须符合[路径规则](/docs/start/layout.md#路径规则)。运行成功但文件不存在时显示提示。
 - `openFolder` 取标准输出中最后一个非空的行，去掉首尾空白后作为文件夹的路径，适合克隆仓库、从模板新建项目
   这类命令。路径可以是绝对路径，也可以相对于命令的工作目录。解析符号链接之后，该文件夹须已经存在，并且是
   工作目录本身或位于其中。没有这样的行、路径在工作目录之外、不存在或不是文件夹时显示提示，不打开任何文件夹。
@@ -338,7 +273,7 @@ weight: 80
 - `"in": "terminal"` 的命令只能使用默认的 `"stdin": "none"` 和不带 `title` 的 `"output": "notify"`，其他取值
   只能用于 `"in": "background"` 的命令。
 
-以下命令把选中的 JSON 用 `jq` 排版后放回原处：
+以下命令把选中的 JSON 用 `jq` 排版后放回原处。
 
 ```jsonc
 {
@@ -352,7 +287,7 @@ weight: 80
 }
 ```
 
-上文的导出 PDF 命令加上 `"output": { "to": "open", "path": "${file:dir}/${file:stem}.pdf" }` 后，导出完成即打开 PDF。
+[变量](#变量)一节的导出 PDF 命令加上 `"output": { "to": "open", "path": "${file:dir}/${file:stem}.pdf" }` 后，导出完成即打开 PDF。
 
 ## 运行前保存
 
@@ -381,7 +316,7 @@ weight: 80
 ```
 
 - `confirm` 须为非空字符串，至多 500 个字符，可以写成 `%键%` 由语言文件翻译。不符合时条目被丢弃并报告。
-- 顺序为：先询问运行时输入（见 [5.13 节](/docs/contributions/inputs.md)），再确认，再按 `save` 保存，最后运行。取消时
+- 运行前的顺序是先询问[运行时输入](/docs/contributions/inputs.md)，再确认，再按 `save` 保存，最后运行。取消时
   文档不保存，已记住的输入值保留。
 - 从命令面板、快捷键、菜单、按钮和对话框运行时都会确认。对话框中运行命令的按钮先应用对话框中的值，
   再确认，取消时已应用的值保留。
@@ -390,212 +325,32 @@ weight: 80
 
 ## 需要的程序
 
-`requires` 列出命令运行前须能找到的程序，写法与清单顶层的 `requires` 相同，见
-[3.12 节](/docs/manifest.md#312-requires)。命令实际需要的程序是清单顶层的列表加上命令自己的列表。命令写了与顶层
-相同的 `program` 时，以命令的这一项代替顶层的那一项，因此命令可以给出更具体的说明。
-
-```jsonc
-{
-  "id": "typecheck",
-  "title": "Type Check",
-  "command": "mypy",
-  "args": ["."],
-  "in": "background",
-  "output": "notify",
-  "requires": [
-    {
-      "program": "mypy",
-      "message": "%requires.mypy%",
-      "url": "https://mypy.readthedocs.io/en/stable/getting_started.html"
-    }
-  ]
-}
-```
-
-- 运行前在命令运行的主机上查找，先于运行时输入、确认和保存。有程序找不到时命令不运行，提示写出找不到的
-  程序和 `message`，按钮「安装方法」在浏览器中打开 `url`。
-- 查找时先查看插件的语言服务器、格式化和修复的 `localBin` 列出的目录，再按 `PATH` 查找。
-- 从命令面板、快捷键、菜单、按钮和对话框运行时每次都查找，每次都提示。保存时运行的命令找不到程序时
-  不运行，在同一窗口中对同一项目的同一程序只提示一次。
-- 命令、菜单项和按钮不因程序找不到而隐藏。
-- 命令的 `requires` 写法有误时，该命令无效并作为问题报告。
-
-### 安装命令
-
-`requires` 的一项可以写 `install`，值为本插件中安装该程序的命令的标识，不含插件标识，写法与命令的 `id`
-相同。清单顶层的 `requires` 和命令自己的 `requires` 都可以写。
-
-```jsonc
-{
-  "id": "acme.typecheck",
-  "name": "Type check",
-  "version": "1.0.0",
-  "winc": ">=0.2.441",
-  "permissions": [
-    { "kind": "process", "command": "mypy" },
-    { "kind": "process", "command": "pipx" }
-  ],
-  "requires": [
-    { "program": "mypy", "install": "install-mypy", "url": "https://mypy.readthedocs.io/en/stable/getting_started.html" }
-  ],
-  "contributes": {
-    "commands": [
-      { "id": "install-mypy", "title": "Install mypy", "command": "pipx install mypy", "in": "terminal" },
-      { "id": "typecheck", "title": "Type Check", "command": "mypy", "args": ["."], "in": "background" }
-    ]
-  }
-}
-```
-
-- 程序找不到而提示时，按钮「安装」运行这个命令。写了 `url` 时，「安装方法」按钮仍在，打开 `url`。程序来自有值的
-  设置时，按钮仍为「打开设置」，不提供「安装」。插件页面的「需要的程序」一行也在「安装方法…」旁给出「安装」。
-- 「安装」与从命令面板运行这个命令相同，权限、批准、运行时输入和确认照常进行。从设置页面点击时，设置页面先关闭，
-  独立的设置窗口则交给编辑窗口运行，使终端和对话框可见。
-- 安装命令不要求它自己安装的程序，这个程序找不到时安装命令仍可运行。
-- 安装命令以退出码 0 结束后，Winc 在命令运行的主机上刷新查找程序用的 `PATH`，所有窗口都刷新后重新
-  查找插件页面中的程序。运行命令的窗口在状态栏提示「已找到「<程序>」」，仍找不到时提示「安装命令已执行完毕，但仍未
-  找到「<程序>」。请检查其所在目录是否已加入 PATH。」，同时收起这个程序的「安装」提示。被停止或失败的
-  运行不重新查找。
-- `install` 的值不是有效的命令标识时，这一项无效并报告。命令不存在时，清单检查（`winc plugin check` 和编辑器
-  中的实时检查）报告「<键>的值 … 不是此插件的命令」，提示中不显示「安装」，只保留「安装方法」。
+`requires` 列出命令运行前须能找到的程序，写法与清单顶层的 `requires` 相同。有程序找不到时命令不运行，并
+提示安装方法。字段、查找的时机和位置、安装命令见[需要的程序](/docs/manifest/requires.md)。
 
 ## 问题位置
 
-`problemPattern` 可以是一个模式对象、一个模式名称，或至多 4 项的数组，数组的每一项是模式对象或名称。名称
-见下文「命名的模式」和「内置模式」。每个模式对象用正则表达式从输出中识别一个问题：
-
-| 字段        | 类型   | 必需 | 说明                                       |
-| ----------- | ------ | ---- | ------------------------------------------ |
-| `regexp`    | 字符串 | 是   | 正则表达式，按行匹配，至多 1 KiB           |
-| `file`      | 整数   | 是   | 文件路径所在的捕获组                       |
-| `line`      | 整数   | 是   | 行号所在的捕获组                           |
-| `message`   | 整数   | 是   | 说明文字所在的捕获组                       |
-| `column`    | 整数   | 否   | 列号所在的捕获组                           |
-| `endLine`   | 整数   | 否   | 结束行号所在的捕获组                       |
-| `endColumn` | 整数   | 否   | 结束列号所在的捕获组                       |
-| `severity`  | 整数   | 否   | 级别所在的捕获组                           |
-| `code`      | 整数   | 否   | 问题代码所在的捕获组                       |
-
-- 捕获组的序号为 1 至 9。正则表达式使用 Rust `regex` 的语法，无法解析时条目无效。
-- 匹配前去掉输出中的 ANSI 控制序列。相对路径相对于命令的工作目录。在 Windows 上运行时，MSYS2 和
-  Git Bash 中的程序报告的 `/c/Users/me/a.c` 按 `C:/Users/me/a.c` 解析。
-- 行号和列号从 1 起。列号按行内的 UTF-8 字节计，与 clang、Go 等编译器的报告一致，只含 ASCII 的行上与按字符
-  计相同。列号落在多字节字符中间时取该字符，超出行尾时取行尾。
-- 级别不区分大小写：`error` 为错误，`warning` 或 `warn` 为警告，`info`、`information` 或 `note` 为信息，
-  `hint` 为提示。没有级别或无法识别时按错误处理。
-- 后台运行结束后，无论成败，识别出的问题作为诊断显示在对应文件中，与语言服务器的诊断显示方式相同，来源为插件名称。
-  同一命令再次运行时替换上一次的结果，没有匹配时清除。插件的诊断与语言服务器的诊断互不影响。关闭项目、
-  停用或移除插件时清除。每个命令至多保留 1000 条。失败通知的消息末尾注明识别出的问题数，例如「发现 2 个问题」，没有识别出问题时不写。
-- 终端模块关闭时，写明在终端运行的命令改为后台运行，识别出的问题同样作为诊断显示。
-- 终端运行不产生诊断。按住 ⌘（其他系统为 Ctrl）指向终端中一行时，先用该命令的模式匹配这一行，
-  匹配到的位置成为可点击的文件链接，之后才使用终端原有的链接识别。
-
-```jsonc
-"problemPattern": {
-  "regexp": "^(.+?):(\\d+):(\\d+): (error|warning): (.*)$",
-  "file": 1, "line": 2, "column": 3, "severity": 4, "message": 5
-}
-```
-
-### 命名的模式
-
-多个命令使用同一组模式时，在清单顶层的 `problemPatterns` 中为它命名，命令中只写名称：
+`problemPattern` 从输出中识别问题的位置，可以是一个模式对象、一个模式名称，或至多 4 项的数组。
 
 ```jsonc
 {
-  "id": "acme.maven",
-  "name": "Maven",
-  "version": "1.0.0",
-  "winc": ">=0.2.441",
-  "permissions": [{ "kind": "process", "command": "mvn" }],
-  "problemPatterns": {
-    "maven": {
-      "regexp": "^\\[(ERROR|WARNING)\\] (.+?):\\[(\\d+),(\\d+)\\] (.*)$",
-      "severity": 1, "file": 2, "line": 3, "column": 4, "message": 5
-    }
-  },
-  "contributes": {
-    "commands": [
-      { "id": "compile", "title": "Maven: Compile", "command": "mvn", "args": ["compile"],
-        "in": "background", "problemPattern": "maven" },
-      { "id": "test", "title": "Maven: Test", "command": "mvn", "args": ["test"],
-        "in": "background", "problemPattern": "maven" }
-    ]
-  }
+  "id": "check",
+  "title": "Cargo Check",
+  "shell": false,
+  "command": "cargo",
+  "args": ["check", "--message-format=short"],
+  "in": "background",
+  "problemPattern": "winc:rustc"
 }
 ```
 
-- `problemPatterns` 是对象，键为名称，以 ASCII 字母开头，只含字母、数字、`.`、`-` 和 `_`。值的写法与命令的
-  `problemPattern` 相同，可以引用内置模式，不能引用本插件的其他名称。
-- 名称只在本插件内有效。命令引用了未定义的名称时条目被丢弃，报告中列出可用的名称。
-- 命名的模式有误时作为问题报告，引用它的命令随之被丢弃。
-- 数组至多 4 项，一个名称算一项，名称展开出的多个模式不另计。
-
-### 内置模式
-
-以 `winc:` 开头的名称是 Winc 内置的模式，不必声明，可以单独使用，也可以与自己的模式写在同一个数组中，例如
-`["winc:gcc", { "regexp": ..., ... }]`：
-
-| 名称          | 识别的输出                                                                                     |
-| ------------- | ---------------------------------------------------------------------------------------------- |
-| `winc:gcc`    | gcc、clang 及格式相同的工具：`文件:行:列: 级别: 说明`。列可以省略，级别为 `error`、`warning` 或 `note`，可带 `fatal ` 或 `runtime ` 前缀，末尾的 `[-W…]` 作为问题代码 |
-| `winc:rustc`  | rustc 与 cargo：`--message-format=short` 的单行格式，默认格式中的 `--> 文件:行:列`，以及 `panicked at 文件:行:列` |
-| `winc:tsc`    | TypeScript 编译器：`文件(行,列): error TS…: 说明`，以及 `--pretty` 的 `文件:行:列 - error TS…: 说明` |
-| `winc:go`     | go build、go vet 与 go test：`文件.go:行:列: 说明`，列可以省略，可带 `vet: ` 前缀。另有测试失败时缩进的 `文件.go:行: 说明` |
-| `winc:python` | Python 回溯中的 `File "文件", line 行`，跳过 `<frozen …>`、`<string>` 等不是文件的项。pytest 默认回溯末尾的 `文件.py:行: 异常类名`，类名以大写字母开头。另有 mypy 的 `文件:行: 级别: 说明  [代码]` 和 Ruff 的 `文件:行:列: 代码 说明` |
-
-各模式识别的输出示例：
-
-```text
-src/main.c:12:5: error: use of undeclared identifier 'count'
-src/main.c:8:9: warning: unused variable 'tmp' [-Wunused-variable]
-```
-
-`winc:gcc` 识别出 `src/main.c` 第 12 行第 5 列的错误，以及第 8 行第 9 列的警告，后者的问题代码为
-`-Wunused-variable`。
-
-```text
-src/lib.rs:4:5: error[E0308]: mismatched types
-  --> src/lib.rs:10:9
-thread 'tests::parse' panicked at src/lib.rs:31:9:
-```
-
-`winc:rustc` 识别出三个问题。第一行为错误，问题代码为 `E0308`。后两行没有级别，按错误处理，说明分别为
-`--> src/lib.rs:10:9` 和 `thread 'tests::parse' panicked`。默认格式中的 `-->` 行不含错误说明和级别，
-因此 cargo 与 rustc 的命令建议加上 `--message-format=short`，使每个问题的级别、问题代码和说明都在同一行中。
-
-```text
-src/app.ts(3,7): error TS2322: Type 'string' is not assignable to type 'number'.
-src/app.ts:9:13 - error TS6133: 'unused' is declared but its value is never read.
-```
-
-`winc:tsc` 识别出两个错误，问题代码分别为 `TS2322` 和 `TS6133`。
-
-```text
-./main.go:9:2: undefined: Printl
-vet: ./server.go:21:3: unreachable code
-    handler_test.go:42: got 404, want 200
-```
-
-`winc:go` 识别出三个问题，均按错误处理，第三行没有列号。
-
-```text
-  File "/home/me/app/main.py", line 7, in <module>
-main.py:12: error: Incompatible return value type (got "str", expected "int")  [return-value]
-main.py:3:1: F401 `os` imported but unused
-tests/test_total.py:14: AssertionError
-```
-
-`winc:python` 识别出四个问题。第一行的说明为 `File "/home/me/app/main.py", line 7, in <module>`。第二行为
-错误，问题代码为 `return-value`。第三行没有级别，按错误处理，问题代码为 `F401`，说明从 `F401` 起到行尾为止。
-第四行是 pytest 默认的 `--tb=auto` 在一项测试失败时写出的最后一行，按错误处理，说明为 `AssertionError`。
-回溯中其他帧的 `文件.py:行: in 函数` 不算问题。用 `--tb=native` 时 pytest 写出 Python 回溯，由第一种格式识别，
-每一帧各为一个问题。`--tb=short`、`--tb=line` 和 `--tb=no` 的输出不被识别。
+模式对象的字段、命名的模式和 `winc:gcc`、`winc:rustc` 等内置模式见
+[问题模式](/docs/contributions/problem-patterns.md)。
 
 ## 保存时运行
 
 `runOnSave` 为 `true` 时，用户每次成功保存文档后运行该命令，当前文件为刚保存的文档。为 `false` 时与省略相同，
-保存时不运行。写成对象时，对象的字段与菜单的 `when` 相同，见 [5.10 节](/docs/contributions/menus.md)，条件对刚保存的文档成立时才运行。
+保存时不运行。写成对象时，对象的字段与 `when` 相同，见[条件](/docs/manifest/when.md)，条件对刚保存的文档成立时才运行。
 
 - 只能用于 `"in": "background"` 的命令，`output` 只能是 `"notify"`，可以带 `title`，不能引用 `${input:...}` 和
   `${selection:text}`，`stdin` 不能为 `"selection"`。
@@ -605,6 +360,14 @@ tests/test_total.py:14: AssertionError
   停止这次运行时，等待的补运行随之取消。
 - 只对已开启并已批准的插件生效，同样受 `platforms` 和进程权限的约束。失败时显示通知，不会抢走焦点。
 - 没有插件声明 `runOnSave` 时，保存不产生额外的工作。
+
+## 可用条件
+
+`when` 限定命令可用的文件和项目，字段见[条件](/docs/manifest/when.md)。
+
+- 条件不成立时命令不出现在命令面板中，快捷键不起作用，引用它的菜单项、按钮和对话框按钮按命令不可用处理。
+- 命令面板和快捷键按当前文档和当前项目判断，右键菜单按所点击的对象判断。
+- 同一命令标识的多个条目可以用互斥的 `when` 区分，见[标识与显示](#标识与显示)。
 
 ## 远程项目
 
@@ -624,7 +387,7 @@ tests/test_total.py:14: AssertionError
   "id": "acme.build",
   "name": "Acme build",
   "version": "1.0.0",
-  "winc": ">=0.2.441",
+  "winc": ">=0.3.601",
   "permissions": [{ "kind": "process", "command": "make" }],
   "contributes": {
     "commands": [
@@ -634,6 +397,6 @@ tests/test_total.py:14: AssertionError
 }
 ```
 
-在命令面板中输入 Build，列出该命令，右侧为插件名称。执行后命令在终端面板中运行 `make all`：
+在命令面板中输入 Build，列出该命令，右侧为插件名称。执行后命令在终端面板中运行 `make all`。
 
 ![命令面板中的插件命令](/images/g58-palette.png)

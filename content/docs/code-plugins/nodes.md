@@ -1,17 +1,17 @@
 ---
-title: "14.7 页面节点"
-weight: 70
+title: "页面节点"
+weight: 90
 ---
 
 页面的内容是一棵节点树。插件进程用 `winc/render` 的 `nodes` 数组整体设置内容，用 `winc/update` 的 `node`
-替换其中的一个节点。两条通知的参数、渲染流程和事件的送达见 [14.6 页面](/docs/code-plugins/pages.md)，
+替换其中的一个节点。两条通知的参数、渲染流程和事件的送达见[页面](/docs/code-plugins/pages.md)，
 本章只讲节点本身。
 
-本章分为两页：
+本章分为两页。
 
 - 本页讲节点树的通用规则，包括类型一览、标识 `id`、字段的读取方式、单位和颜色、图标、各项上限、事件，
   以及布局节点 `box`、`tabs`、`separator` 和 `documentView`。
-- [14.7.1 内容与控件节点](/docs/code-plugins/nodes-content.md)讲其余的节点：文字、代码、链接、列表、进度条、
+- [内容与控件节点](/docs/code-plugins/nodes-content.md)讲其余的节点，包括文字、代码、链接、列表、进度条、
   Markdown、公式、表格、图片、矢量图、动画、按钮、输入框、复选框、选择框、滑块和播放控件，并给出组合示例。
 
 ## 节点树
@@ -69,7 +69,7 @@ weight: 70
 
 ### 事件字段
 
-节点上的用户操作通过下表的通知送回插件。通知的完整参数、合并和送达顺序见 [14.6 页面](/docs/code-plugins/pages.md)，
+节点上的用户操作通过下表的通知送回插件。通知的完整参数、合并和送达顺序见[页面](/docs/code-plugins/pages.md)，
 这里只列出识别节点的字段。所有事件都带 `page`，页面有标签编号时还带 `tab`，文件页面的编辑类事件还可能带
 `version`。
 
@@ -77,15 +77,15 @@ weight: 70
 | --------------- | -------------------------------------------- | ----------------------------------- | ------------------------------ |
 | `winc/click`    | 按钮、无 `url` 的链接、指向标识的文字段链接、带 `id` 的热点、`click` 为 `true` 的 `box` | `id`               |                                |
 | `winc/click`    | `markdown` 中不能直接打开的链接              | `url`（没有 `id`）                  |                                |
-| `winc/input`    | `input`、可编辑的 `code`                     | `id`                                | `value`：当前全文，每帧最多一条 |
-| `winc/submit`   | `input`、可编辑的 `code`                     | `id`                                | `value`：当前全文              |
+| `winc/input`    | `input`、可编辑的 `code`                     | `id`                                | `value` 表示当前全文，每帧最多一条 |
+| `winc/submit`   | `input`、可编辑的 `code`                     | `id`                                | `value` 表示当前全文              |
 | `winc/change`   | `checkbox`、`select`、`slider`、`play`、有 `id` 的 `tabs` | `id`                  | `property` 和 `value`          |
 | `winc/activate` | 带 `id` 且 `activate` 为 `true` 的 `box` 和 `markdown` | `id`                   |                                |
-| `winc/key`      | 声明了 `keys` 的 `input`                     | `id`                                | `key`：声明的按键名            |
-| `winc/paste`    | `images` 为 `true` 的 `input`                | `id`                                | `mime` 和 `data`：图片类型和 base64 内容 |
-| `winc/drop`     | `images` 为 `true` 的 `input`，`drop` 为 `true` 的 `box` | `id`                  | `paths`：放下的文件的绝对路径  |
+| `winc/key`      | 声明了 `keys` 的 `input`                     | `id`                                | `key` 表示声明的按键名            |
+| `winc/paste`    | `images` 为 `true` 的 `input`                | `id`                                | `mime` 和 `data` 表示图片类型和 base64 内容 |
+| `winc/drop`     | `images` 为 `true` 的 `input`，`drop` 为 `true` 的 `box` | `id`                  | `paths` 表示放下的文件的绝对路径  |
 
-`winc/change` 的 `property` 与 `value` 对应如下，字段名也在 `capabilities.changeProperties` 中列出：
+`winc/change` 的 `property` 与 `value` 对应如下，字段名也在 `capabilities.changeProperties` 中列出。
 
 | 节点       | `property`  | `value` 的类型                                   |
 | ---------- | ----------- | ------------------------------------------------ |
@@ -134,7 +134,7 @@ weight: 70
 热点的 `id` 和文字段链接的 `id` 是事件标识，不是节点标识，不参与唯一性检查，也不需要与节点 `id` 区别开。
 但它们同样须是 1 到 128 个字符的合法字符串，且不以 U+0000 开头。
 
-`winc/update` 的替换节点继承目标的 `id`：替换节点省略 `id`，或者它的 `id` 与替换范围之外的节点冲突时，用目标
+`winc/update` 的替换节点继承目标的 `id`，替换节点省略 `id`，或者它的 `id` 与替换范围之外的节点冲突时，用目标
 的 `id`。
 
 ### 文字
@@ -157,7 +157,7 @@ weight: 70
 | `math` 的 `latex`                                            | 10000        |
 | `markdown` 的 `source`                                       | 262144 字节  |
 
-控制字符的处理：
+控制字符的处理如下。
 
 - `label`、`placeholder`、选项、标题、`alt` 和帧标签中的控制字符换成空格，单行显示。
 - `tooltip`、文字段的文字和表格单元格保留换行。`\r\n` 和单独的 `\r` 都按 `\n` 处理，其他控制字符换成空格。
@@ -171,7 +171,7 @@ weight: 70
 指针悬停时显示，最多 500 个字符，可以含换行。去掉首尾空白后为空的提示等于没有提示。
 
 没有 `title` 字段。`tabs` 的 `titles` 是各子节点的标题，页面标签的标题用 `winc/setTitle` 设置，见
-[14.6 页面](/docs/code-plugins/pages.md)。
+[页面](/docs/code-plugins/pages.md)。
 
 ### 无障碍名称
 
@@ -213,7 +213,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 ## 图标
 
 `button` 的 `icon` 和紧凑 `select` 的 `icon` 接受同一种值，与声明式插件按钮的 `icon` 规则一致，见
-[5.11 按钮](/docs/contributions/buttons.md)。值是字符串，最长 1024 字节，有两种写法。
+[按钮](/docs/contributions/buttons.md)。值是字符串，最长 1024 字节，有两种写法。
 
 ### 内置图标
 
@@ -233,7 +233,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 | 版本控制   | `winc:git-branch`、`winc:git-commit`、`winc:tag`、`winc:link` |
 | 安全       | `winc:key`、`winc:lock` |
 
-以上共 66 个名称。图形与 [5.11 按钮](/docs/contributions/buttons.md#图标)中的说明相同，`winc:add` 是加号。
+以上共 66 个名称。图形与[按钮](/docs/contributions/buttons.md#图标)中的说明相同，`winc:add` 是加号。
 
 ### 图标文件
 
@@ -272,7 +272,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 | `id` 的字符数                | 128       | `id`                           |
 | `winc/render`、`winc/update` 的消息正文 | 4 MiB | `message`        |
 
-说明：
+说明如下。
 
 - 控件包括按钮、输入框、可编辑代码框、复选框、选择框、滑块、播放控件、无 `url` 的链接、`tabs`、动画，以及
   `activate` 为 `true` 的 `box` 和 `markdown`。
@@ -280,24 +280,24 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
   非容器节点。
 - 排版块数由 `markdown`、`math` 和 `table` 共享，嵌套的块和生成的块也计入。
 - 元数据预算包括节点存储、文字、子节点索引、富文本段、链接目标、解析后的排版数据和图片的元数据，如帧标签、
-  名称和热点。内嵌图片的数据另计，见 [14.11 其他能力](/docs/code-plugins/capabilities.md)中的 `winc/putImage`。
+  名称和热点。内嵌图片的数据另计，见[其他能力](/docs/code-plugins/capabilities.md)中的 `winc/putImage`。
 - 整个窗口还有输入框文字合计 16000000 个字符（`windowFieldText`）和同时播放 4096 个播放控件
-  （`playTimers`）的上限，见 [14.6 页面](/docs/code-plugins/pages.md)。
+  （`playTimers`）的上限，见[页面](/docs/code-plugins/pages.md)。
 
 ### 超出上限时
 
-渲染（`winc/render`）：
+渲染（`winc/render`）如下。
 
 - 无效的节点、放不进上限的节点和重复的必需 `id` 节点被丢弃，保留的节点继续显示。被丢弃的节点连同其子节点
   不再读取，只有这个节点本身计入被丢弃的节点数。
 - 保留的节点数达到 4096，或检查过的节点数达到 16384 时，该层剩下的节点全部被丢弃。
-- 被丢弃的节点数大于零时，Winc 在插件的输出记录中写一行：`页面 "<页面>" 有 N 个节点因无效或超出上限而被丢弃`。
+- 被丢弃的节点数大于零时，Winc 在插件的输出记录中写一行，`页面 "<页面>" 有 N 个节点因无效或超出上限而被丢弃`。
   渲染本身不失败。
 - `tabs` 超过 64 个子节点时，多出的子节点被丢弃并计数。
 
-局部更新（`winc/update`）：
+局部更新（`winc/update`）如下。
 
-- 替换节点是严格读取的：节点自身或任一子节点无效、超出上限需要截取，或带有不合法的 `id`，整个替换被拒绝，
+- **替换节点是严格读取的。** 节点自身或任一子节点无效、超出上限需要截取，或带有不合法的 `id`，整个替换被拒绝，
   页面保持原来的内容，Winc 在输出记录中写一行
   `已忽略一条消息：winc/update 的参数有误："node" 缺失或类型不对`，并计入无效消息。
 - 替换后整个页面会超出节点、层数、控件或元数据的上限时，更新同样不生效，Winc 在输出记录中写
@@ -305,7 +305,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 - 替换后超出页面文字总量、窗口输入框文字总量或播放控件的限额时，受影响的标签保留原内容，Winc 在输出记录中写
   `页面「<页面>」超出文字或播放控件限额，受影响的标签保留原内容。`。
 - 页面中没有 `id` 对应的节点时，写 `已忽略 winc/update：页面 "<页面>" 没有打开的节点 "<id>"`。
-- 唯一例外是可编辑代码框的只读预览，见 [14.7.1 内容与控件节点](/docs/code-plugins/nodes-content.md)。
+- 唯一例外是可编辑代码框的只读预览，见[内容与控件节点](/docs/code-plugins/nodes-content.md)。
 
 被拒绝的更新不会改变页面，因此插件应当让每个替换节点自成一体，并在发送前按本章的上限自行截取。
 
@@ -330,9 +330,9 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 | `style`      | 字符串     | 否   | 无     | `"card"` 画成卡片，其他值是普通容器                                                       |
 | `selected`   | 布尔值     | 否   | `false` | 卡片为真时有强调色边框。非卡片的容器为真时用主题中被选中的列表行的颜色绘制，不论是否有 `click`      |
 | `maxHeight`  | 数         | 否   | 无     | 高度上限，取整，最小 1，含内边距。内容更高时在容器内滚动。非正数和非数字按缺失处理         |
-| `anchor`     | 字符串     | 否   | 无     | `"end"`：滚动容器起始在底部，并随新增内容滚动，直到读者向上滚动                            |
+| `anchor`     | 字符串     | 否   | 无     | `"end"` 表示滚动容器起始在底部，并随新增内容滚动，直到读者向上滚动                            |
 | `grow`       | 布尔值     | 否   | `false` | 占满页面剩余的高度，内容在容器内滚动                                                      |
-| `align`      | 字符串     | 否   | 无     | `"center"`：竖排容器中的子节点居中                                                        |
+| `align`      | 字符串     | 否   | 无     | `"center"` 表示竖排容器中的子节点居中                                                        |
 | `activate`   | 布尔值     | 否   | `false` | 双击或聚焦后按回车时发出 `winc/activate`，需要 `id`                                       |
 | `click`      | 布尔值     | 否   | `false` | 整个容器是一个点击目标，点击时发出 `winc/click`，需要唯一的 `id`，见下文「点击」          |
 | `drop`       | 布尔值     | 否   | `false` | 接收拖来的文件并发出 `winc/drop`，需要唯一的 `id`，见下文「接收文件」                     |
@@ -384,35 +384,35 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 `id` 是最内层的这样的节点，此时不选中单词。容器内的链接、输入框、按钮和其他控件保持自己的行为，单击、拖选
 和三击选择也和原来一样。`Tab` 键或 `winc/focus` 可以把焦点移到它，按回车发出同样的通知。
 
-`activate` 常和卡片一起用来做列表中的可打开项，见 [14.7.1 内容与控件节点](/docs/code-plugins/nodes-content.md)中
+`activate` 常和卡片一起用来做列表中的可打开项，见[内容与控件节点](/docs/code-plugins/nodes-content.md)中
 的列表示例。
 
 #### 点击
 
-`click: true` 且有唯一 `id` 的 `box` 整体是一个点击目标，适合做可点击的列表行或卡片：
+`click: true` 且有唯一 `id` 的 `box` 整体是一个点击目标，适合做可点击的列表行或卡片。
 
-- 指针移到容器上时 Winc 画出悬停的背景并显示手形指针。点击容器内的任何位置，Winc 向插件发出 `winc/click`，参数与按钮的点击相同：
+- 指针移到容器上时 Winc 画出悬停的背景并显示手形指针。点击容器内的任何位置，Winc 向插件发出 `winc/click`，参数与按钮的点击相同。
   `page`、`tab`（页面有标签编号时）和 `id`。
 - 容器内的按钮、链接、输入框和其他控件保持自己的行为，先于容器接收点击。点击容器会把键盘焦点从输入框移走，与点击按钮相同。
 - 在可点击的容器内按下鼠标不会开始选择文字。
-- 可点击的容器计入页面的控件数上限，见 [14.5.1 协议限额](/docs/code-plugins/protocol-reference.md)。没有有效且唯一的 `id` 时 `click` 被忽略。
+- 可点击的容器计入页面的控件数上限，见[协议限额](/docs/code-plugins/limits.md)。没有有效且唯一的 `id` 时 `click` 被忽略。
 - `click` 缺省为 `false`，也可以用 `winc/update` 改变。
 
 #### 接收文件
 
 `drop: true` 且有唯一 `id` 的 `box` 接收从系统文件管理器、本窗口或其他窗口的文件树拖来的文件，每次放下发一条 `winc/drop`，参数是 `page`、`tab`、`id` 和
-`paths`。字段、数量限制、授权和不发送的情形与输入框的 `images` 相同，见 [14.7.1 内容与控件节点](/docs/code-plugins/nodes-content.md)中 `input` 一节的
+`paths`。字段、数量限制、授权和不发送的情形与输入框的 `images` 相同，见[内容与控件节点](/docs/code-plugins/nodes-content.md)中 `input` 一节的
 「图片与文件」。来自系统和其他窗口的文件拖到容器上方时 Winc 高亮容器。没有有效且唯一的 `id` 时 `drop` 被忽略。
 
 #### 背景图
 
 `backdrop` 是一个 `svg` 节点对象，字段和上限与页面中的 `svg` 节点相同，见
-[14.7.1 内容与控件节点](/docs/code-plugins/nodes-content.md)，但 `hotspots` 一律被丢弃。
+[内容与控件节点](/docs/code-plugins/nodes-content.md)，但 `hotspots` 一律被丢弃。
 
 - 背景图按显示尺寸绘制在容器可见区域的正中，被容器裁剪，容器比图小时也是这样。
 - 它不随增长容器或带 `maxHeight` 容器的内容滚动，也不能交互、聚焦、选择，不属于页面文字。
 - 用 `winc/update` 或重新渲染替换这个 `box` 时，背景图随之更新或移除。
-- 官方插件 agent 在空聊天中用背景图画一个淡色的智能体图标：
+- 官方插件 agent 在空聊天中用背景图画一个淡色的智能体图标。
 
 ```json
 {
@@ -427,7 +427,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 
 ### tabs
 
-`tabs` 每次只显示一个子节点：默认画成一排标题，下方是打开的子节点，`kind` 为 `"accordion"` 时每个子节点
+`tabs` 每次只显示一个子节点，默认画成一排标题，下方是打开的子节点，`kind` 为 `"accordion"` 时每个子节点
 各有一个标题，点击标题展开或收起该子节点。
 
 | 字段       | 类型           | 必需 | 默认     | 说明                                                                           |
@@ -439,8 +439,8 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 | `selected` | 非负整数或 `null` | 否 | 无      | 打开的子节点序号。其他类型的值使节点无效                                       |
 
 - 标题为空或缺失时，用子节点的序号（从 1 起）作为标题。标题一排放不下时换到下一排。
-- 标签组（`"tabs"`）总有一个子节点打开：`selected` 缺失或为 `null` 时打开第一个，超出范围时打开最后一个。
-  折叠面板可以全部收起：`selected` 为 `null`、缺失或超出范围时都不打开。
+- **标签组（`"tabs"`）总有一个子节点打开。** `selected` 缺失或为 `null` 时打开第一个，超出范围时打开最后一个。
+  折叠面板可以全部收起，`selected` 为 `null`、缺失或超出范围时都不打开。
 - 用户选择另一个子节点时，Winc 发出 `winc/change`，`property` 为 `selected`，`value` 为新的序号，折叠面板
   收起时为 `null`。每个节点每帧最多发一次。用户的选择留在本页，直到插件再次渲染这个节点。
 - 键盘上，左右方向键在标签组中切换子节点，点击标题时焦点移到该标题。
@@ -461,7 +461,7 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 }
 ```
 
-官方插件 agent 用折叠面板显示智能体的思考过程，标题随进度变化，收起时 `selected` 为 `null`，展开时为 `0`：
+官方插件 agent 用折叠面板显示智能体的思考过程，标题随进度变化，收起时 `selected` 为 `null`，展开时为 `0`。
 
 ```json
 {
@@ -485,8 +485,8 @@ SVG 图片内部的颜色按 SVG 自己的写法。其中的 `currentColor` 取�
 ### documentView
 
 `documentView` 是由插件按视口提供图像的文档视图，用于 PDF、排版结果和批注这类需要分块绘制的内容。它是页面节点
-树的一部分，但协议、字段和消息由 [14.10 文档视图与预览](/docs/code-plugins/document-views.md)讲解。在节点树中它
-遵循这些规则：
+树的一部分，但协议、字段和消息由[文档视图与预览](/docs/code-plugins/document-views.md)讲解。在节点树中它
+遵循这些规则。
 
 - 必须有合法的、唯一的 `id`，否则被丢弃。
 - 没有 `height` 时占满可用区域，此时它必须是页面顶层唯一的节点。

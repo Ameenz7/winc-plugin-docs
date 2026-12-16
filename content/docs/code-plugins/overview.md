@@ -1,5 +1,5 @@
 ---
-title: "14.1 概述"
+title: "代码插件概述"
 weight: 10
 ---
 
@@ -7,18 +7,18 @@ weight: 10
 
 代码插件是在声明式插件之上增加了一个主进程的插件。清单中除 `contributes` 之外多出顶层字段 `main`，
 它指明一个程序。Winc 在需要时把这个程序作为独立的进程启动，称为插件进程。插件进程与 Winc 之间用
-JSON-RPC 2.0 经标准输入和标准输出通信，每条消息带 `Content-Length` 头，格式见 [14.5 协议](/docs/code-plugins/protocol.md)。
+JSON-RPC 2.0 经标准输入和标准输出通信，每条消息带 `Content-Length` 头，格式见[协议](/docs/code-plugins/protocol.md)。
 
-分工如下：
+分工如下。
 
 - **Winc 负责界面。** 插件进程不绘制任何控件，也不能访问 Winc 的内存。它向 Winc 发送由节点组成的
   页面内容（`winc/render` 与 `winc/update`），Winc 按自己的布局、字体和主题绘制，并在用户点击、输入
-  或滚动时把事件发回进程。节点见 [14.7 页面节点](/docs/code-plugins/nodes.md)。
+  或滚动时把事件发回进程。节点见[页面节点](/docs/code-plugins/nodes.md)。
 - **插件进程负责内容与逻辑。** 它保存自己的状态，决定页面显示什么，处理事件，按需读写文件、运行程序、
   订阅文档的修改并给出补全、颜色和标记。
 - **Winc 负责权限与生命周期。** 进程能做的每一件涉及文件、程序和编辑器的事都经 Winc 执行并按已批准的
-  权限检查，见 [14.3 权限与批准](/docs/code-plugins/permissions.md)。进程的启动、空闲退出和崩溃处理见
-  [14.4 进程的生命周期](/docs/code-plugins/lifecycle.md)。
+  权限检查，见[代码插件的权限](/docs/code-plugins/permissions.md)。进程的启动、空闲退出和崩溃处理见
+  [进程的生命周期](/docs/code-plugins/lifecycle.md)。
 
 ```text
 Winc 窗口                                  插件进程
@@ -32,8 +32,8 @@ Winc 本身仍不在自己的进程中运行插件代码，也不向插件提供
 
 ## 与声明式插件的区别
 
-[1.1 节](/docs/overview.md#11-插件的性质)说明声明式插件不包含运行的代码，只能启动命令行程序。代码插件在
-此基础上增加以下能力，其余部分与声明式插件相同：
+[概述](/docs/start/overview.md#插件是什么)说明声明式插件不包含运行的代码，只能启动命令行程序。代码插件在
+此基础上增加以下能力，其余部分与声明式插件相同。
 
 | 方面         | 声明式插件                                         | 代码插件                                                         |
 | ------------ | -------------------------------------------------- | ---------------------------------------------------------------- |
@@ -44,15 +44,15 @@ Winc 本身仍不在自己的进程中运行插件代码，也不向插件提供
 | 权限         | 进程权限                                           | 进程权限，另有 `file` 与 `edit`。`main` 启动的程序也须被进程权限覆盖 |
 | 数据         | 设置、运行时输入                                   | 同左。非机密设置的值随初始化和设置变化发给进程                   |
 
-仍然保持不变的内容：
+仍然保持不变的内容如下。
 
 - **声明式用法照常生效。** 代码插件可以同时声明主题、语言、文件类型、代码片段、快捷键、命令、菜单、
-  按钮、对话框、设置和输入，它们的行为、校验和优先级与声明式插件相同，见[第 5 节](/docs/contributions/_index.md)。
+  按钮、对话框、设置和输入，它们的行为、校验和优先级与声明式插件相同，见[用法](/docs/contributions/_index.md)。
 - **批准流程不变。** 插件须由用户开启并批准，批准与插件版本和声明的权限绑定，见
-  [7.3 节](/docs/enable-approve.md#73-批准)。社区插件的确认对话框同样列出可启动的程序，代码插件的主进程
+  [启用与批准](/docs/usage/enable-approve.md#批准)。社区插件的确认对话框同样列出可启动的程序，代码插件的主进程
   程序列在其中。
-- **安装、更新、开发插件、多语言和 `winc` 版本范围的规则不变**，见[第 9 节](/docs/install.md)、
-  [第 10 节](/docs/develop.md)、[3.10 节](/docs/manifest.md#310-多语言)和 [3.6 节](/docs/manifest.md#36-winc)。
+- **安装、更新、开发插件、多语言和 `winc` 版本范围的规则不变**，见[安装、更新与移除](/docs/usage/install.md)、
+  [开发插件](/docs/usage/dev-plugins.md)、[多语言](/docs/manifest/localization.md)和[基本字段](/docs/manifest/fields.md#winc)。
 - **模块开关不变。** 插件模块关闭时，所有插件包括代码插件都不读取、不启动。
 
 ## 如何选择
@@ -65,23 +65,20 @@ Winc 本身仍不在自己的进程中运行插件代码，也不向插件提供
 | 在命令面板、菜单或按钮上运行命令行工具，按输出定位问题     | 声明式插件的命令         |
 | 接入语言服务器、格式化工具或修复工具                       | 声明式插件               |
 | 用一个对话框修改设置，并运行命令                           | 声明式插件的对话框       |
-| 自己决定界面：表格、列表、表单、图像、动画、进度           | 代码插件，页面           |
+| 自己决定界面，包括表格、列表、表单、图像、动画、进度           | 代码插件，页面           |
 | 打开某类文件时使用自己的查看器或编辑器，例如 PDF、笔记本、数据库 | 代码插件，文件页面       |
-| 随当前文档实时变化的内容：预览、状态栏文字、颜色、行标记   | 代码插件，订阅文档与预览页面 |
+| 随当前文档实时变化的内容，包括预览、状态栏文字、颜色、行标记   | 代码插件，订阅文档与预览页面 |
 | 在补全列表中加入自己的候选，或筛选语言服务器的候选         | 代码插件，补全           |
 | 需要长时间保持状态的逻辑，例如与外部服务保持连接并在页面显示结果 | 代码插件                 |
 
-代码插件的代价是：作者要为每个目标系统提供可启动的程序，并维护协议的实现。用户批准的权限通常更大，
+代码插件的代价是作者要为每个目标系统提供可启动的程序，并维护协议的实现。用户批准的权限通常更大，
 例如读写工作区文件。能用声明式插件时不要用代码插件。
 
 ## 所需的 Winc 版本
 
-代码插件不在 0.3.601 及更早的 Winc 版本中。官方代码插件 agent、ipynb、pdfium、image-annotator、typst
-和 sqlite-viewer 的 `winc` 字段都写作 `>=0.3.602`，因此首个支持代码插件的版本不早于 0.3.602，具体版本以
-Winc 的发布说明为准。
-
 清单中的 `winc` 须写成一个下限，即你开发和测试时所用的、已包含 `main` 与 `contributes.pages` 的最低版本，
-写法见 [3.6 节](/docs/manifest.md#36-winc)：
+写法见[基本字段](/docs/manifest/fields.md#winc)。官方代码插件 agent、ipynb、pdfium、image-annotator、typst 和
+sqlite-viewer 都写作 `>=0.3.602`。
 
 ```json
 { "winc": ">=0.3.602" }
@@ -89,24 +86,23 @@ Winc 的发布说明为准。
 
 不写下限或下限过低时，不认识这些字段的旧版 Winc 会把 `main` 和 `pages` 当作未知字段忽略，插件看起来
 加载了，却没有任何页面和动作。写了下限时，旧版 Winc 把插件标为「不兼容」，不加载其用法，见
-[3.8 节](/docs/manifest.md#38-contributes)和 [3.6 节](/docs/manifest.md#36-winc)。`winc plugin new --code`
-生成的清单把 `winc` 写为运行该命令的 Winc 的版本。
+[基本字段](/docs/manifest/fields.md#winc)。`winc plugin new --code` 生成的清单把 `winc` 写为运行该命令的 Winc 的版本。
 
 ## 清单中涉及的字段
 
 | 字段                                | 作用                                                                 | 见                                                    |
 | ----------------------------------- | -------------------------------------------------------------------- | ----------------------------------------------------- |
-| `main`                              | 插件进程的启动命令、适用系统、跟踪的文档语言、补全声明和预编译程序   | [14.2 清单](/docs/code-plugins/manifest.md)           |
-| `contributes.pages`                 | 声明页面，决定页面的标题、位置、打开的文件类型和图标                 | [14.2 清单](/docs/code-plugins/manifest.md)，行为见 [14.6 页面](/docs/code-plugins/pages.md) |
-| `page:<插件标识>.<页面标识>`        | 快捷键、菜单和按钮的 `command` 取值之一，打开页面                    | [14.2 清单](/docs/code-plugins/manifest.md)           |
-| `main:<插件标识>.<动作标识>`        | 快捷键、菜单和按钮的 `command` 取值之一，把动作交给插件进程          | [14.2 清单](/docs/code-plugins/manifest.md)           |
-| `permissions`                       | 在 `process` 之外多出 `file` 与 `edit`，`main` 的命令须被覆盖        | [14.3 权限与批准](/docs/code-plugins/permissions.md)  |
-| `contributes.settings`              | 非机密设置的值在初始化和变化时发给进程                               | [第 6 节](/docs/settings.md)                          |
-| `platforms`、`winc`、`requires`     | 与声明式插件相同                                                     | [第 3 节](/docs/manifest.md)                          |
+| `main`                              | 插件进程的启动命令、适用系统、跟踪的文档语言、补全声明和预编译程序   | [代码插件的清单](/docs/code-plugins/manifest.md)           |
+| `contributes.pages`                 | 声明页面，决定页面的标题、位置、打开的文件类型和图标                 | [代码插件的清单](/docs/code-plugins/manifest.md)，行为见[页面](/docs/code-plugins/pages.md) |
+| `page:<插件标识>.<页面标识>`        | 快捷键、菜单和按钮的 `command` 取值之一，打开页面                    | [代码插件的清单](/docs/code-plugins/manifest.md)           |
+| `main:<插件标识>.<动作标识>`        | 快捷键、菜单和按钮的 `command` 取值之一，把动作交给插件进程          | [代码插件的清单](/docs/code-plugins/manifest.md)           |
+| `permissions`                       | 在 `process` 之外多出 `file` 与 `edit`，`main` 的命令须被覆盖        | [代码插件的权限](/docs/code-plugins/permissions.md)  |
+| `contributes.settings`              | 非机密设置的值在初始化和变化时发给进程                               | [设置](/docs/contributions/settings.md)                          |
+| `platforms`、`winc`、`requires`     | 与声明式插件相同                                                     | [基本字段](/docs/manifest/fields.md)                          |
 
 ## 最小示例
 
-下面的清单声明了一个用 Python 编写的插件，插件进程是插件目录中的 `main.py`，页面 `hello` 显示在标签页中：
+下面的清单声明了一个用 Python 编写的插件，插件进程是插件目录中的 `main.py`，页面 `hello` 显示在标签页中。
 
 ```json
 {
@@ -123,12 +119,12 @@ Winc 的发布说明为准。
 ```
 
 - `permissions` 中的 `python3` 覆盖 `main.command` 启动的程序。没有它，`main` 无效，见
-  [14.2 清单](/docs/code-plugins/manifest.md)。
+  [代码插件的清单](/docs/code-plugins/manifest.md)。
 - `${plugin:dir}` 是插件目录，`main.command` 里只能引用这一个变量。
 - 页面没有写 `where`，是标签页页面。用户开启并批准插件后，在命令面板中选择「Acme Hello：打开「Hello」」
   即打开页面，此时 Winc 才启动插件进程。
 - 进程要对页面的 `winc/pageOpened` 回复 `winc/render`，页面才会显示内容。写法见
-  [14.13 教程](/docs/code-plugins/tutorial.md)。
+  [教程](/docs/code-plugins/tutorial.md)。
 
 用 `winc plugin new --code <插件标识>` 或「设置 → 插件 → 添加插件 → 新建代码插件」可以生成一个完整的、
 用 Python 3 标准库编写的代码插件，其中有页面、标签栏按钮、一个设置和一个键盘动作。
@@ -137,20 +133,20 @@ Winc 的发布说明为准。
 
 | 页面                                                              | 内容                                                                   |
 | ----------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| [14.1 概述](/docs/code-plugins/overview.md)                       | 本页                                                                   |
-| [14.2 清单](/docs/code-plugins/manifest.md)                       | `main`、`contributes.pages`、动作目标、启动时机、校验                  |
-| [14.3 权限与批准](/docs/code-plugins/permissions.md)              | `file`、`edit`、`process`，用户看到的批准内容，运行时检查，用户操作窗口 |
-| [14.4 进程的生命周期](/docs/code-plugins/lifecycle.md)            | 启动、空闲退出、崩溃与重新启动、窗口关闭、输出记录                     |
-| [14.5 协议](/docs/code-plugins/protocol.md)                       | 传输与帧、初始化、全部消息一览、错误码、限制                           |
-| [14.6 页面](/docs/code-plugins/pages.md)                          | 页面的位置、打开、渲染与局部更新、事件、焦点、持久化                   |
-| [14.7 页面节点](/docs/code-plugins/nodes.md)                      | 每种节点及其字段、图标、图像与上限                                     |
-| [14.8 文档与文件](/docs/code-plugins/files.md)                    | 读取与修改文档、文档事件、读写文件、文件页面的保存                     |
-| [14.9 编辑权限与差异](/docs/code-plugins/edit-permission.md)      | `edit` 权限、基线、保留与撤销修改、差异标签页                          |
-| [14.10 文档视图与预览](/docs/code-plugins/document-views.md)      | `documentView` 节点、分块绘制、批注、暂存保存、预览页面                |
-| [14.11 其他能力](/docs/code-plugins/capabilities.md)              | 补全、状态栏、颜色、标记、语言服务器请求、运行程序、选择与输入、图片   |
-| [14.12 本地化、图标与打包](/docs/code-plugins/packaging.md)       | 翻译、图标、预编译程序的打包与发布                                     |
-| [14.13 教程](/docs/code-plugins/tutorial.md)                      | 从零写一个插件                                                         |
-| [14.14 开发与排错](/docs/code-plugins/troubleshooting.md)         | 开发循环、输出记录、常见问题                                           |
-| [14.15 官方示例插件](/docs/code-plugins/examples.md)              | 官方代码插件的结构与用法                                               |
+| [代码插件概述](/docs/code-plugins/overview.md)                       | 本页                                                                   |
+| [代码插件的清单](/docs/code-plugins/manifest.md)                       | `main`、`contributes.pages`、动作目标、启动时机、校验                  |
+| [代码插件的权限](/docs/code-plugins/permissions.md)              | `file`、`edit`、`process`，用户看到的批准内容，运行时检查，用户操作窗口 |
+| [进程的生命周期](/docs/code-plugins/lifecycle.md)            | 启动、空闲退出、崩溃与重新启动、窗口关闭、输出记录                     |
+| [协议](/docs/code-plugins/protocol.md)                       | 传输与帧、初始化、全部消息一览、错误码、限制                           |
+| [页面](/docs/code-plugins/pages.md)                          | 页面的位置、打开、渲染与局部更新、事件、焦点、持久化                   |
+| [页面节点](/docs/code-plugins/nodes.md)                      | 每种节点及其字段、图标、图像与上限                                     |
+| [文档与文件](/docs/code-plugins/files.md)                    | 读取与修改文档、文档事件、读写文件、文件页面的保存                     |
+| [编辑权限与差异](/docs/code-plugins/edit-permission.md)      | `edit` 权限、基线、保留与撤销修改、差异标签页                          |
+| [文档视图与预览](/docs/code-plugins/document-views.md)      | `documentView` 节点、分块绘制、批注、暂存保存、预览页面                |
+| [其他能力](/docs/code-plugins/capabilities.md)              | 补全、状态栏、颜色、标记、语言服务器请求、运行程序、选择与输入、图片   |
+| [本地化、图标与打包](/docs/code-plugins/packaging.md)       | 翻译、图标、预编译程序的打包与发布                                     |
+| [教程](/docs/code-plugins/tutorial.md)                      | 从零写一个插件                                                         |
+| [开发与排错](/docs/code-plugins/troubleshooting.md)         | 开发循环、输出记录、常见问题                                           |
+| [官方示例插件](/docs/code-plugins/examples.md)              | 官方代码插件的结构与用法                                               |
 
-第一次接触时，建议按 14.1、14.2、14.3、14.13 的顺序阅读，需要某类消息的参数时再查 14.5 至 14.11。
+第一次接触时，建议依次阅读本页、[教程](/docs/code-plugins/tutorial.md)、[代码插件的清单](/docs/code-plugins/manifest.md)和[代码插件的权限](/docs/code-plugins/permissions.md)，需要某类消息的参数时再查其余各页。
