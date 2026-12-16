@@ -121,7 +121,7 @@ problemPattern   内置模式或命名模式的名称，或下面的模式对象
 | 页面的 `where` | `tab` `sidebar` `panel` `preview` |
 | 片段文件的 `language` | 语言标识，或表示所有语言的 `*` |
 
-输入的各类型在公共字段 `key`、`title`、`description`、`type`、`default`、`required`、`remember` 之外接受的字段如下。
+输入的各类型在公共字段 `key`、`title`、`description`、`type`、`default`、`required`、`remember` 之外，只接受下表所列的字段。
 出现所属类型不接受的字段时，该输入无效。
 
 | 类型 | 另外接受的字段 |

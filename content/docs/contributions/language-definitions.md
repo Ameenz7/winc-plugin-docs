@@ -95,7 +95,7 @@ weight: 30
 }
 ```
 
-`.my` 文件以 MyLang 打开，状态栏显示 MyLang，「切换注释」插入 `//`。
+`.my` 文件以 MyLang 打开，状态栏显示 MyLang，「切换行注释」插入 `//`。
 
 ![MyLang 文件](/images/g53-mylang.png)
 

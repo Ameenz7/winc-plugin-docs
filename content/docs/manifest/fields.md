@@ -22,7 +22,7 @@ weight: 10
   "platforms": ["macos", "linux", "windows"],
   "requires": [],
   "problemPatterns": {},
-  "main": {},
+  "main": { "command": "zig run ${plugin:dir}/main.zig" },
   "contributes": {
     "themes": [],
     "languages": [],
